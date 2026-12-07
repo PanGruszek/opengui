@@ -32,6 +32,7 @@ body {
 }
 
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.brand-icon { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
 .logo { font-size: 18px; }
 .badge {
   font-size: 11px;
