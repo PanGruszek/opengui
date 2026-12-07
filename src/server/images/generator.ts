@@ -7,6 +7,7 @@ export interface GenerateImageUiRequest {
   apiKey?: string;
   model?: string;
   style?: string;
+  referenceImageBase64?: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -39,29 +40,40 @@ export async function generateImageUi(
     if (!apiKey) throw new Error("Missing GEMINI_API_KEY.");
     const candidates = Array.from(
       new Set([
-        req.model || "gemini-3.1-flash-image-preview",
-        "gemini-3-pro-image-preview",
+        req.model || "gemini-3.1-flash-image",
+        "gemini-3.1-flash-image",
+        "gemini-3.1-flash-lite-image",
         "gemini-2.5-flash-image",
-        "gemini-2.0-flash-exp-image-generation",
       ])
     );
 
+    const parts: Array<Record<string, unknown>> = [{ text: fullPrompt }];
+    if (req.referenceImageBase64) {
+      const cleanRef = req.referenceImageBase64.replace(/^data:image\/[a-zA-Z+]+;base64,/, "");
+      parts.push({ inlineData: { mimeType: "image/png", data: cleanRef } });
+    }
+
     let lastError = "";
     for (const model of candidates) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetchFn(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
-          generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
-        }),
-      });
-      if (!res.ok) {
-        lastError = `Gemini Image error (${res.status}) on ${model}: ${await res.text()}`;
-        if (res.status === 404 || res.status === 503 || res.status === 429) continue;
-        throw new Error(lastError);
-      }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetchFn(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts }],
+            generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+          }),
+        });
+        if (!res.ok) {
+          lastError = `Gemini Image error (${res.status}) on ${model}: ${await res.text()}`;
+          if ((res.status === 503 || res.status === 429) && attempt === 0) {
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+          if (res.status === 404 || res.status === 503 || res.status === 429) break;
+          throw new Error(lastError);
+        }
       const data = (await res.json()) as {
         candidates?: Array<{
           content?: {
@@ -110,6 +122,7 @@ export async function generateImageUi(
       }
 
       return { imageBase64, mimeType, modelUsed: model, components, uiTree };
+      }
     }
     throw new Error(lastError || "No Gemini image model succeeded.");
   }

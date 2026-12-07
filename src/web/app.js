@@ -347,6 +347,7 @@ generateBtn.addEventListener("click", async () => {
           apiKey: apiKeyInput.value.trim() || undefined,
           model: modelInput.value.trim() || undefined,
           style: styleDesc,
+          referenceImageBase64: referenceImageBase64 || undefined,
         }),
       });
       const data = await res.json();

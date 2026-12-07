@@ -124,6 +124,7 @@ export function createOpenGuiServer(): OpenGuiServer {
           apiKey?: string;
           model?: string;
           style?: string;
+          referenceImageBase64?: string;
         }>(req);
         if (!body.prompt || !body.prompt.trim()) {
           sendJson(res, 400, { error: "Prompt is required." });
@@ -135,6 +136,7 @@ export function createOpenGuiServer(): OpenGuiServer {
           apiKey: body.apiKey,
           model: body.model,
           style: body.style,
+          referenceImageBase64: body.referenceImageBase64,
         });
         sendJson(res, 200, result);
         return;
