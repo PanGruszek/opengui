@@ -165,8 +165,27 @@ export function normalizeUiTree(
 
   let zCounter = 1;
 
+  function normalizeUDim2Prop(val: unknown): Record<string, number> | undefined {
+    if (!val || typeof val !== "object") return undefined;
+    const u = val as Record<string, unknown>;
+    const fallbackOffset = typeof u.offset === "number" ? u.offset : 0;
+    return {
+      xScale: typeof u.xScale === "number" ? u.xScale : 0,
+      xOffset: typeof u.xOffset === "number" ? u.xOffset : fallbackOffset,
+      yScale: typeof u.yScale === "number" ? u.yScale : 0,
+      yOffset: typeof u.yOffset === "number" ? u.yOffset : fallbackOffset,
+    };
+  }
+
   function visit(node: UiNode, depth: number): void {
     const props = { ...(node.properties ?? {}) };
+
+    for (const k of ["Position", "Size", "CellSize", "CellPadding"]) {
+      if (props[k] !== undefined) {
+        const norm = normalizeUDim2Prop(props[k]);
+        if (norm) props[k] = norm;
+      }
+    }
 
     if (GUI_OBJECT_CLASSES.has(node.className)) {
       if (enforceZIndex && typeof props.ZIndex !== "number") {

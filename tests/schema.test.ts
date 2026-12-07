@@ -46,6 +46,24 @@ describe("UI Schema & Normalization", () => {
     expect(btn?.properties?.ZIndex).toBe(2);
   });
 
+  it("normalizes shorthand UDim2 { offset } into xOffset and yOffset", () => {
+    const raw = {
+      className: "Frame" as const,
+      name: "Card",
+      properties: {
+        Size: { xScale: 0, offset: 300, yScale: 0 },
+      },
+    };
+    const normalized = normalizeUiTree(raw);
+    const card = normalized.children?.[0];
+    expect(card?.properties?.Size).toEqual({
+      xScale: 0,
+      xOffset: 300,
+      yScale: 0,
+      yOffset: 300,
+    });
+  });
+
   it("validates all 4 built-in presets", () => {
     for (const preset of PRESET_NAMES) {
       const ui = getPresetUi(preset);

@@ -141,11 +141,12 @@ local function parseUDim2(val: any): UDim2
 	if typeof(val) ~= "table" then
 		return UDim2.new(0, 0, 0, 0)
 	end
+	local fallbackOffset = tonumber(val.offset) or 0
 	return UDim2.new(
 		tonumber(val.xScale) or 0,
-		tonumber(val.xOffset) or 0,
+		tonumber(val.xOffset) or fallbackOffset,
 		tonumber(val.yScale) or 0,
-		tonumber(val.yOffset) or 0
+		tonumber(val.yOffset) or fallbackOffset
 	)
 end
 

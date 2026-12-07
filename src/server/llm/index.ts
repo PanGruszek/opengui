@@ -20,7 +20,8 @@ const SYSTEM_PROMPT = `You are a senior Roblox UI engineer. Return ONLY a single
 }
 Allowed className values: ScreenGui, Frame, ScrollingFrame, TextLabel, TextButton, ImageLabel, ImageButton, UICorner, UIStroke, UIGradient, UIListLayout, UIGridLayout, UIAspectRatioConstraint, UIPadding, LocalScript.
 Rules:
-- Use Scale (xScale, yScale) for Position and Size, not pixel Offsets on containers.
+- Position, Size, CellSize, CellPadding MUST use exact keys: { "xScale": number, "xOffset": number, "yScale": number, "yOffset": number } (NEVER use "offset").
+- Use Scale (xScale, yScale) for Position and Size on containers/cards/buttons (e.g. xScale: 0.45, yScale: 0.55), NEVER 0 for both scale and offset.
 - Use AnchorPoint { "x": 0.5, "y": 0.5 } when centering panels.
 - Use hex strings like "#1E293B" for Color3 properties (BackgroundColor3, TextColor3, Color).
 - Add UICorner and UIStroke for polished modern Roblox UI.`;
