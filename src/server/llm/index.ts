@@ -93,7 +93,7 @@ export async function generateUiFromPrompt(
   if (provider === "gemini") {
     const apiKey = req.apiKey || process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("Missing GEMINI_API_KEY.");
-    const model = req.model || "gemini-2.5-flash";
+    const model = req.model || "gemini-3.5-flash-lite";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(url, {
       method: "POST",
