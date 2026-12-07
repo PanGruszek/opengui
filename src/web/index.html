@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreeGUI — Open Source Roblox UI Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⚡ FreeGUI</span>
+      <span class="badge">Open Source</span>
+    </div>
+    <div class="topbar-controls">
+      <div class="viewport-switch">
+        <button id="vp-desktop" class="vp-btn active" type="button">Desktop 16:9</button>
+        <button id="vp-mobile" class="vp-btn" type="button">Mobile</button>
+      </div>
+      <div id="studio-status" class="status-pill disconnected">Studio: Disconnected</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>1. Prompt &amp; Presets</h2>
+        <textarea id="prompt-input" rows="4" placeholder="np. Cyberpunkowy sklep z bronią &quot;NEON ARMORY&quot;"></textarea>
+        <div class="presets">
+          <button type="button" class="preset-btn" data-prompt='Modern item shop named "ITEM SHOP"'>Shop</button>
+          <button type="button" class="preset-btn" data-prompt='RPG inventory backpack named "INVENTORY"'>Inventory</button>
+          <button type="button" class="preset-btn" data-prompt='Minimalist health HUD "HP 100 / 100"'>HUD</button>
+          <button type="button" class="preset-btn" data-prompt='Clean game settings menu "SETTINGS"'>Settings</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. AI Provider (BYOK / Offline)</h2>
+        <label>Provider
+          <select id="provider-select">
+            <option value="offline">Offline (Free Presets &amp; Themes)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="ollama">Ollama (Local)</option>
+          </select>
+        </label>
+        <label id="apikey-wrap" class="hidden">API Key (saved in localStorage)
+          <input id="apikey-input" type="password" placeholder="Paste your API key..." />
+        </label>
+        <label id="model-wrap" class="hidden">Model (optional)
+          <input id="model-input" type="text" placeholder="e.g. gemini-2.5-flash" />
+        </label>
+        <button id="generate-btn" class="primary-btn" type="button">Generate UI</button>
+      </section>
+
+      <section class="card">
+        <h2>3. Export to Roblox Studio</h2>
+        <label>Target Parent
+          <select id="target-parent">
+            <option value="StarterGui">StarterGui</option>
+            <option value="Selection">Current Studio Selection</option>
+          </select>
+        </label>
+        <div class="action-row">
+          <button id="send-studio-btn" class="accent-btn" type="button">Send to Studio</button>
+          <button id="download-rbxmx-btn" class="secondary-btn" type="button">Download .rbxmx</button>
+        </div>
+        <div id="action-status" class="muted-note">Generate a UI to preview or export.</div>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div class="preview-stage">
+        <div id="preview-frame" class="preview-frame desktop">
+          <div id="preview-root" class="preview-root"></div>
+        </div>
+      </div>
+
+      <div class="bottom-panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="json">UI JSON</button>
+          <button class="tab-btn" data-tab="jobs">Studio Queue</button>
+        </div>
+        <div id="tab-json" class="tab-content active">
+          <textarea id="json-editor" spellcheck="false"></textarea>
+        </div>
+        <div id="tab-jobs" class="tab-content">
+          <ul id="jobs-list" class="jobs-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
