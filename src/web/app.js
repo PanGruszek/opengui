@@ -1,4 +1,6 @@
 const promptInput = document.getElementById("prompt-input");
+const genModeSelect = document.getElementById("gen-mode-select");
+const styleSelect = document.getElementById("style-select");
 const providerSelect = document.getElementById("provider-select");
 const apiKeyWrap = document.getElementById("apikey-wrap");
 const apiKeyInput = document.getElementById("apikey-input");
@@ -233,6 +235,16 @@ function renderNode(node, parentEl, layoutMode) {
     if (pad) el.style.gap = `${udimToCss(pad.yScale, pad.yOffset)} ${udimToCss(pad.xScale, pad.xOffset)}`;
   }
 
+  if (node.className === "ImageLabel" || node.className === "ImageButton") {
+    if (props.Image && (String(props.Image).startsWith("data:") || String(props.Image).startsWith("http"))) {
+      el.style.backgroundImage = `url("${props.Image}")`;
+      el.style.backgroundSize = props.ScaleType === "Fit" ? "contain" : "cover";
+      el.style.backgroundPosition = "center";
+      el.style.backgroundRepeat = "no-repeat";
+    }
+    if (node.className === "ImageButton") el.style.cursor = "pointer";
+  }
+
   if (node.className === "TextLabel" || node.className === "TextButton") {
     el.style.display = "flex";
     el.style.alignItems = "center";
@@ -319,27 +331,52 @@ generateBtn.addEventListener("click", async () => {
     return;
   }
   generateBtn.disabled = true;
-  actionStatus.textContent = "Generating UI...";
+  const genMode = genModeSelect?.value || "native";
+  const styleDesc = styleSelect?.value || "";
+  actionStatus.textContent = genMode === "image" ? "Generating AI Art UI..." : "Generating UI...";
   try {
-    const res = await fetch("/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        prompt,
-        provider: providerSelect.value,
-        apiKey: apiKeyInput.value.trim() || undefined,
-        model: modelInput.value.trim() || undefined,
-        referenceImageBase64: referenceImageBase64 || undefined,
-        currentUiTree: keepStyleCheck?.checked && currentUiTree ? currentUiTree : undefined,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Generation failed");
-    currentUiTree = data.uiTree;
-    jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
-    renderPreview(currentUiTree);
-    saveWorkspaceState(true, prompt);
-    actionStatus.textContent = `Generated via ${data.providerUsed}${data.modelUsed ? ` (${data.modelUsed})` : ""}. Saved locally.`;
+    if (genMode === "image") {
+      const p = providerSelect.value === "openai" ? "openai" : "gemini";
+      const res = await fetch("/api/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt,
+          provider: p,
+          apiKey: apiKeyInput.value.trim() || undefined,
+          model: modelInput.value.trim() || undefined,
+          style: styleDesc,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Image generation failed");
+      currentUiTree = data.uiTree;
+      jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
+      renderPreview(currentUiTree);
+      saveWorkspaceState(true, prompt);
+      actionStatus.textContent = `Generated AI Art (${data.modelUsed}) · ${data.components?.length || 0} RGBA slices detected.`;
+    } else {
+      const styledPrompt = styleDesc ? `[Visual Style: ${styleDesc}] ${prompt}` : prompt;
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: styledPrompt,
+          provider: providerSelect.value,
+          apiKey: apiKeyInput.value.trim() || undefined,
+          model: modelInput.value.trim() || undefined,
+          referenceImageBase64: referenceImageBase64 || undefined,
+          currentUiTree: keepStyleCheck?.checked && currentUiTree ? currentUiTree : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Generation failed");
+      currentUiTree = data.uiTree;
+      jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
+      renderPreview(currentUiTree);
+      saveWorkspaceState(true, prompt);
+      actionStatus.textContent = `Generated via ${data.providerUsed}${data.modelUsed ? ` (${data.modelUsed})` : ""}. Saved locally.`;
+    }
   } catch (err) {
     actionStatus.textContent = `Error: ${err.message}`;
   } finally {

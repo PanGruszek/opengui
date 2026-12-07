@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { StudioQueue } from "./queue.js";
 import { generateUiFromPrompt, type LlmProvider } from "./llm/index.js";
 import { segmentUiComponents } from "./images/processor.js";
+import { generateImageUi } from "./images/generator.js";
 import { uploadAssetToRobloxOpenCloud } from "./opencloud.js";
 import { compileToRbxmx } from "../shared/rbxmx.js";
 import { normalizeUiTree, UiNodeSchema } from "../shared/schema.js";
@@ -111,6 +112,29 @@ export function createOpenGuiServer(): OpenGuiServer {
           baseUrl: body.baseUrl,
           referenceImageBase64: body.referenceImageBase64,
           currentUiTree: body.currentUiTree as never,
+        });
+        sendJson(res, 200, result);
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/generate-image") {
+        const body = await readJsonBody<{
+          prompt?: string;
+          provider?: "gemini" | "openai";
+          apiKey?: string;
+          model?: string;
+          style?: string;
+        }>(req);
+        if (!body.prompt || !body.prompt.trim()) {
+          sendJson(res, 400, { error: "Prompt is required." });
+          return;
+        }
+        const result = await generateImageUi({
+          prompt: body.prompt,
+          provider: body.provider || "gemini",
+          apiKey: body.apiKey,
+          model: body.model,
+          style: body.style,
         });
         sendJson(res, 200, result);
         return;

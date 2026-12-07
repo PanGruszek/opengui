@@ -39,7 +39,21 @@
       </section>
 
       <section class="card">
-        <h2>2. AI Provider (BYOK / Offline)</h2>
+        <h2>2. AI Mode &amp; Style</h2>
+        <label>Generation Mode
+          <select id="gen-mode-select">
+            <option value="native">Native Roblox UI (Editable Frames + Scripts)</option>
+            <option value="image">ForgeGUI Art Mode (AI Image + Auto-Slice)</option>
+          </select>
+        </label>
+        <label>Visual Style Reference
+          <select id="style-select">
+            <option value="vibrant modern Roblox Simulator / PetSim glossy 3D cartoon style with bold strokes, gradients, and rounded corners">Glossy Simulator (PetSim Style)</option>
+            <option value="sleek Cyberpunk Neon sci-fi HUD with glowing cyan/magenta accents, dark slate panels, and crisp borders">Cyberpunk Neon</option>
+            <option value="ornate Dark Fantasy RPG UI with warm gold trim, deep obsidian panels, and fantasy typography">Dark Fantasy RPG</option>
+            <option value="minimalist clean Glassmorphism UI with frosted dark slate, soft gradients, and crisp sans-serif typography">Clean Glassmorphism</option>
+          </select>
+        </label>
         <label>Provider
           <select id="provider-select">
             <option value="offline">Offline (Free Presets &amp; Themes)</option>

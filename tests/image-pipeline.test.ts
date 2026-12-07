@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PNG } from "pngjs";
 import { analyzeNineSlice, segmentUiComponents } from "../src/server/images/processor.js";
+import { generateImageUi } from "../src/server/images/generator.js";
 import { uploadAssetToRobloxOpenCloud } from "../src/server/opencloud.js";
 import { createOpenGuiServer, type OpenGuiServer } from "../src/server/index.js";
 
@@ -114,5 +115,40 @@ describe("Image Pipeline: 9-Slice, RGBA Segmentation & Open Cloud", () => {
     expect(out.assetId).toBe("987654321");
     expect(out.assetUrl).toBe("rbxassetid://987654321");
     expect(calls).toHaveLength(2);
+  });
+
+  it("generates AI Art UI via Gemini Image and returns previewable ImageLabel tree", async () => {
+    const pngBuf = createBorderedBoxPng(32, 32, 4);
+    const mockFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: pngBuf.toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+
+    const res = await generateImageUi({
+      prompt: "Fantasy shop window",
+      provider: "gemini",
+      apiKey: "fake-key",
+      fetchImpl: mockFetch,
+    });
+
+    expect(res.uiTree.className).toBe("ScreenGui");
+    expect(res.uiTree.children?.[0]?.className).toBe("ImageLabel");
+    expect(res.components.length).toBeGreaterThanOrEqual(1);
   });
 });
