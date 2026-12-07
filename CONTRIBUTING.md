@@ -1,4 +1,4 @@
-﻿# Contributing to OpenGUI
+# Contributing to OpenGUI
 
 Contributions are welcome!
 

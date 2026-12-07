@@ -1,4 +1,4 @@
-﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createOpenGuiServer, type OpenGuiServer } from "../src/server/index.js";
 
 describe("HTTP Server & Studio Queue Lifecycle", () => {

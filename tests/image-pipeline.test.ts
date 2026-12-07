@@ -1,4 +1,4 @@
-﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PNG } from "pngjs";
 import { analyzeNineSlice, segmentUiComponents } from "../src/server/images/processor.js";
 import { uploadAssetToRobloxOpenCloud } from "../src/server/opencloud.js";

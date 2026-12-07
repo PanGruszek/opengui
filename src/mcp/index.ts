@@ -1,4 +1,4 @@
-﻿import readline from "node:readline";
+import readline from "node:readline";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateUiFromPrompt, type LlmProvider } from "../server/llm/index.js";

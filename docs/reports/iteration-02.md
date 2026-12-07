@@ -1,4 +1,4 @@
-﻿# Sprawozdanie â€” Iteracja 2: Lokalny Serwer HTTP, Kolejka Studio i Adaptery LLM
+# Sprawozdanie â€” Iteracja 2: Lokalny Serwer HTTP, Kolejka Studio i Adaptery LLM
 
 ## Cel iteracji
 Zbudowanie lokalnego serwera HTTP (`127.0.0.1:43110`), maszyny stanĂłw kolejki zadaĹ„ dla pluginu Roblox Studio (`queued_for_studio -> delivered_to_studio -> applied/failed`) oraz adapterĂłw LLM (BYOK: Gemini, OpenAI, Anthropic, Ollama + inteligentny tryb Offline).

@@ -1,4 +1,4 @@
-﻿import fs from "node:fs";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +11,7 @@ function escapeCdata(str: string): string {
 }
 
 export function buildPluginRbxmx(source?: string): string {
-  const luauSource = source ?? fs.readFileSync(LUAU_PATH, "utf8");
+  const luauSource = (source ?? fs.readFileSync(LUAU_PATH, "utf8")).replace(/^\uFEFF/, "");
   return [
     `<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">`,
     `  <External>null</External>`,

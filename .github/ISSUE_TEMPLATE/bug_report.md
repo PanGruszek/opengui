@@ -1,4 +1,4 @@
-﻿---
+---
 name: Bug report
 about: Report a bug in OpenGUI server, compiler, dashboard, or Studio plugin
 title: "[Bug] "

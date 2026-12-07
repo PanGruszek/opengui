@@ -1,4 +1,4 @@
-﻿---
+---
 name: Feature request
 about: Suggest a new Roblox UI component, preset, or integration
 title: "[Feature] "

@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 export const Color3Schema = z.union([
   z.string().regex(/^#?[0-9A-Fa-f]{6}$/),

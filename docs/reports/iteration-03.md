@@ -1,4 +1,4 @@
-﻿# Sprawozdanie â€” Iteracja 3: Plugin Roblox Studio (`OpenGUI.luau` + `OpenGUI.rbxmx`)
+# Sprawozdanie â€” Iteracja 3: Plugin Roblox Studio (`OpenGUI.luau` + `OpenGUI.rbxmx`)
 
 ## Cel iteracji
 Napisanie natywnego pluginu Luau do Roblox Studio Ĺ‚Ä…czÄ…cego siÄ™ z lokalnym serwerem OpenGUI przez `HttpService` (bez chmury i kodĂłw parujÄ…cych), z peĹ‚nym wsparciem dla `DockWidgetPluginGui`, `ChangeHistoryService` (Undo) i wszystkich wĹ‚aĹ›ciwoĹ›ci schematu UI, oraz przygotowanie pakowacza do pliku `dist/OpenGUI.rbxmx`.

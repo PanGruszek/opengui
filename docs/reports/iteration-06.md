@@ -1,4 +1,4 @@
-﻿# Sprawozdanie â€” Iteracja 6 (KoĹ„cowa): Serwer MCP, Dokumentacja i Weryfikacja E2E
+# Sprawozdanie â€” Iteracja 6 (KoĹ„cowa): Serwer MCP, Dokumentacja i Weryfikacja E2E
 
 ## Cel iteracji
 Implementacja lokalnego serwera MCP (JSON-RPC 2.0 przez `stdio`), aktualizacja dokumentacji (`README.md`) o konfiguracjÄ™ MCP i Open Cloud, zmiana nazwy repozytorium na `opengui` oraz peĹ‚na weryfikacja wszystkich moduĹ‚Ăłw end-to-end.

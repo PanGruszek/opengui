@@ -1,4 +1,4 @@
-﻿const promptInput = document.getElementById("prompt-input");
+const promptInput = document.getElementById("prompt-input");
 const providerSelect = document.getElementById("provider-select");
 const apiKeyWrap = document.getElementById("apikey-wrap");
 const apiKeyInput = document.getElementById("apikey-input");

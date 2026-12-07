@@ -1,4 +1,4 @@
-﻿export interface OpenCloudUploadRequest {
+export interface OpenCloudUploadRequest {
   pngBuffer: Buffer;
   displayName: string;
   description?: string;

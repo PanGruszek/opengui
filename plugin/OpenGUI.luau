@@ -1,4 +1,4 @@
-﻿--!strict
+--!strict
 -- OpenGUI Roblox Studio Plugin
 -- Connects to local OpenGUI server (http://127.0.0.1:43110) via HttpService
 -- Zero cloud accounts, zero pairing codes, full Undo support.
