@@ -277,8 +277,8 @@ function renderPreview(tree) {
 
 providerSelect.addEventListener("change", () => {
   const p = providerSelect.value;
-  apiKeyWrap.classList.toggle("hidden", p === "offline" || p === "ollama");
-  modelWrap.classList.toggle("hidden", p === "offline");
+  apiKeyWrap.classList.toggle("hidden", p === "offline" || p === "ollama" || p === "pollinations");
+  modelWrap.classList.toggle("hidden", p === "offline" || p === "pollinations");
   apiKeyInput.value = localStorage.getItem(`opengui_key_${p}`) || "";
 });
 
@@ -337,7 +337,12 @@ generateBtn.addEventListener("click", async () => {
   actionStatus.textContent = genMode === "image" ? "Generating AI Art UI..." : "Generating UI...";
   try {
     if (genMode === "image") {
-      const p = providerSelect.value === "openai" ? "openai" : "gemini";
+      const p =
+        providerSelect.value === "openai"
+          ? "openai"
+          : providerSelect.value === "gemini"
+            ? "gemini"
+            : "pollinations";
       const res = await fetch("/api/generate-image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -420,7 +425,8 @@ if (downloadPngBtn) {
     }
     const a = document.createElement("a");
     a.href = imgChild.properties.Image;
-    a.download = `${currentUiTree.name || "OpenGUI-Art"}.png`;
+    const isJpg = String(imgChild.properties.Image).startsWith("data:image/jpeg");
+    a.download = `${currentUiTree.name || "OpenGUI-Art"}.${isJpg ? "jpg" : "png"}`;
     a.click();
   });
 }

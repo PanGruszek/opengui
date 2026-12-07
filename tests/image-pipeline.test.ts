@@ -151,4 +151,33 @@ describe("Image Pipeline: 9-Slice, RGBA Segmentation & Open Cloud", () => {
     expect(res.uiTree.children?.[0]?.className).toBe("ImageLabel");
     expect(res.components.length).toBeGreaterThanOrEqual(1);
   });
+
+  it("falls back to free flux-free (pollinations) when Gemini Image returns 429 free-tier limit:0", async () => {
+    const pngBuf = createBorderedBoxPng(24, 24, 3);
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes("generativelanguage.googleapis.com")) {
+        return new Response(JSON.stringify({ error: { code: 429, status: "RESOURCE_EXHAUSTED" } }), {
+          status: 429,
+        });
+      }
+      if (url.includes("image.pollinations.ai")) {
+        return new Response(new Uint8Array(pngBuf), {
+          status: 200,
+          headers: { "Content-Type": "image/png" },
+        });
+      }
+      throw new Error(`Unexpected URL: ${url}`);
+    };
+
+    const res = await generateImageUi({
+      prompt: "Sharp aggressive cyberpunk UI",
+      provider: "gemini",
+      apiKey: "free-tier-key",
+      fetchImpl: mockFetch,
+    });
+
+    expect(res.modelUsed).toBe("flux-free (pollinations)");
+    expect(res.uiTree.children?.[0]?.className).toBe("ImageLabel");
+  });
 });

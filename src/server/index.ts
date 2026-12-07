@@ -120,7 +120,7 @@ export function createOpenGuiServer(): OpenGuiServer {
       if (req.method === "POST" && pathname === "/api/generate-image") {
         const body = await readJsonBody<{
           prompt?: string;
-          provider?: "gemini" | "openai";
+          provider?: "gemini" | "openai" | "pollinations";
           apiKey?: string;
           model?: string;
           style?: string;
@@ -132,7 +132,7 @@ export function createOpenGuiServer(): OpenGuiServer {
         }
         const result = await generateImageUi({
           prompt: body.prompt,
-          provider: body.provider || "gemini",
+          provider: body.provider || "pollinations",
           apiKey: body.apiKey,
           model: body.model,
           style: body.style,
