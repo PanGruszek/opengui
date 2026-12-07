@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { StudioQueue } from "./queue.js";
 import { generateUiFromPrompt, type LlmProvider } from "./llm/index.js";
+import { segmentUiComponents } from "./images/processor.js";
+import { uploadAssetToRobloxOpenCloud } from "./opencloud.js";
 import { compileToRbxmx } from "../shared/rbxmx.js";
 import { normalizeUiTree, UiNodeSchema } from "../shared/schema.js";
 
@@ -159,6 +161,49 @@ export function createFreeGuiServer(): FreeGuiServer {
           return;
         }
         sendJson(res, 200, { job: updated });
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/images/segment") {
+        const body = await readJsonBody<{ pngBase64?: string; alphaThreshold?: number; minArea?: number }>(req);
+        if (!body.pngBase64) {
+          sendJson(res, 400, { error: "pngBase64 is required." });
+          return;
+        }
+        const cleanB64 = body.pngBase64.replace(/^data:image\/png;base64,/, "");
+        const buf = Buffer.from(cleanB64, "base64");
+        const segmented = segmentUiComponents(buf, {
+          alphaThreshold: body.alphaThreshold,
+          minArea: body.minArea,
+        });
+        sendJson(res, 200, segmented);
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/opencloud/upload") {
+        const body = await readJsonBody<{
+          pngBase64?: string;
+          displayName?: string;
+          description?: string;
+          apiKey?: string;
+          userId?: string;
+          groupId?: string;
+        }>(req);
+        if (!body.pngBase64 || !body.displayName) {
+          sendJson(res, 400, { error: "pngBase64 and displayName are required." });
+          return;
+        }
+        const cleanB64 = body.pngBase64.replace(/^data:image\/png;base64,/, "");
+        const buf = Buffer.from(cleanB64, "base64");
+        const uploaded = await uploadAssetToRobloxOpenCloud({
+          pngBuffer: buf,
+          displayName: body.displayName,
+          description: body.description,
+          apiKey: body.apiKey,
+          userId: body.userId,
+          groupId: body.groupId,
+        });
+        sendJson(res, 200, uploaded);
         return;
       }
 
