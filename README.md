@@ -46,8 +46,8 @@ flowchart LR
 
 ### 1. Install & Start the Local Server
 ```bash
-git clone https://github.com/PanGruszek/freegui.git
-cd freegui
+git clone https://github.com/PanGruszek/opengui.git
+cd opengui
 npm install
 npm run dev
 ```
@@ -68,6 +68,24 @@ Open **http://127.0.0.1:43110** in your browser.
 
 #### Option B: Zero-Plugin Export (`.rbxmx`)
 Click **Download .rbxmx** in the Web Dashboard and drag the downloaded file directly into Roblox Studio's Explorer (`StarterGui`).
+
+### 3. MCP Server Integration (Cursor / Claude Code / Antigravity)
+FreeGUI includes a local stdio MCP server (`npm run mcp`) exposing `generate_ui`, `export_rbxmx`, `send_to_studio`, and `get_studio_status`:
+```json
+{
+  "mcpServers": {
+    "freegui": {
+      "command": "npm",
+      "args": ["run", "mcp"],
+      "cwd": "/path/to/freegui"
+    }
+  }
+}
+```
+
+### 4. Image Segmentation, 9-Slice & Open Cloud
+- `POST /api/images/segment`: Segments transparent RGBA UI sheets into cropped components with auto-computed `SliceCenter` rects and normalized `Scale` coordinates.
+- `POST /api/opencloud/upload`: Uploads PNGs locally to Roblox Open Cloud Assets API v1 (`x-api-key`) and returns `rbxassetid://...`.
 
 ---
 
