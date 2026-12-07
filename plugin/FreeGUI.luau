@@ -174,19 +174,20 @@ local function applyProperties(inst: Instance, className: string, props: { [stri
 	if typeof(props) ~= "table" then
 		return
 	end
+	local target: any = inst
 	for key, val in pairs(props) do
 		if key == "Name" then
 			continue
 		end
 		pcall(function()
 			if key == "Position" or key == "Size" or key == "CellSize" or key == "CellPadding" then
-				(inst :: any)[key] = parseUDim2(val)
+				target[key] = parseUDim2(val)
 			elseif key == "AnchorPoint" and typeof(val) == "table" then
-				(inst :: any)[key] = Vector2.new(tonumber(val.x) or 0, tonumber(val.y) or 0)
+				target[key] = Vector2.new(tonumber(val.x) or 0, tonumber(val.y) or 0)
 			elseif key == "CornerRadius" or key == "Padding" or key == "PaddingTop" or key == "PaddingBottom" or key == "PaddingLeft" or key == "PaddingRight" then
-				(inst :: any)[key] = parseUDim(val)
+				target[key] = parseUDim(val)
 			elseif key == "SliceCenter" and typeof(val) == "table" then
-				(inst :: any)[key] = Rect.new(
+				target[key] = Rect.new(
 					tonumber(val.minX) or 0,
 					tonumber(val.minY) or 0,
 					tonumber(val.maxX) or 0,
@@ -198,7 +199,7 @@ local function applyProperties(inst: Instance, className: string, props: { [stri
 					table.insert(keypoints, ColorSequenceKeypoint.new(tonumber(stop.time) or 0, parseColor3(stop.color)))
 				end
 				if #keypoints >= 2 then
-					(inst :: UIGradient).Color = ColorSequence.new(keypoints)
+					target.Color = ColorSequence.new(keypoints)
 				end
 			elseif key == "Transparency" and className == "UIGradient" and typeof(val) == "table" then
 				local keypoints = {}
@@ -206,15 +207,15 @@ local function applyProperties(inst: Instance, className: string, props: { [stri
 					table.insert(keypoints, NumberSequenceKeypoint.new(tonumber(stop.time) or 0, tonumber(stop.value) or 0))
 				end
 				if #keypoints >= 2 then
-					(inst :: UIGradient).Transparency = NumberSequence.new(keypoints)
+					target.Transparency = NumberSequence.new(keypoints)
 				end
 			elseif key == "BackgroundColor3" or key == "TextColor3" or key == "ImageColor3" or key == "Color" or key == "BorderColor3" or key == "ScrollBarImageColor3" then
-				(inst :: any)[key] = parseColor3(val)
+				target[key] = parseColor3(val)
 			elseif ENUM_MAP[key] and typeof(val) == "string" then
-				local enumType = ENUM_MAP[key]
-				(inst :: any)[key] = (enumType :: any)[val]
+				local enumType: any = ENUM_MAP[key]
+				target[key] = enumType[val]
 			else
-				(inst :: any)[key] = val
+				target[key] = val
 			end
 		end)
 	end
