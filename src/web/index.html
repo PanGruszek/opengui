@@ -91,10 +91,14 @@
       <div class="bottom-panel">
         <div class="tabs">
           <button class="tab-btn active" data-tab="json">UI JSON</button>
+          <button class="tab-btn" data-tab="history">Saved History</button>
           <button class="tab-btn" data-tab="jobs">Studio Queue</button>
         </div>
         <div id="tab-json" class="tab-content active">
           <textarea id="json-editor" spellcheck="false"></textarea>
+        </div>
+        <div id="tab-history" class="tab-content">
+          <ul id="history-list" class="jobs-list"></ul>
         </div>
         <div id="tab-jobs" class="tab-content">
           <ul id="jobs-list" class="jobs-list"></ul>

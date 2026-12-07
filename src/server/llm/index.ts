@@ -273,12 +273,12 @@ export async function generateUiFromPrompt(
     if (!apiKey) throw new Error("Missing GEMINI_API_KEY.");
     const primaryModel = req.model || "gemini-3.5-flash-lite";
     const candidates = Array.from(
-      new Set([primaryModel, "gemini-2.5-flash", "gemini-2.5-flash-lite"])
+      new Set([primaryModel, "gemini-3.5-flash-lite", "gemini-3-flash"])
     );
 
     let lastError = "";
     for (const model of candidates) {
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const res = await fetchFn(url, {
           method: "POST",
@@ -298,12 +298,15 @@ export async function generateUiFromPrompt(
         }
         const errBody = await res.text();
         lastError = `Gemini API error (${res.status}) on ${model}: ${errBody}`;
-        // Retry once or fall back to next model on 503 / 429
+        // Retry with backoff on 503 / 429; skip to next candidate on 404
         if (res.status === 503 || res.status === 429) {
-          if (attempt === 0) {
-            await new Promise((r) => setTimeout(r, 700));
+          if (attempt < 2) {
+            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
             continue;
           }
+          break;
+        }
+        if (res.status === 404) {
           break;
         }
         throw new Error(lastError);

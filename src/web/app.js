@@ -16,9 +16,68 @@ const previewRoot = document.getElementById("preview-root");
 const jsonEditor = document.getElementById("json-editor");
 const studioStatusEl = document.getElementById("studio-status");
 const jobsListEl = document.getElementById("jobs-list");
+const historyListEl = document.getElementById("history-list");
+
+const STORAGE_CURRENT_UI = "opengui_current_ui";
+const STORAGE_HISTORY = "opengui_history";
+const STORAGE_PROMPT = "opengui_last_prompt";
+const STORAGE_PROVIDER = "opengui_last_provider";
+const STORAGE_MODEL = "opengui_last_model";
 
 let currentUiTree = null;
 let referenceImageBase64 = null;
+
+function saveWorkspaceState(addToHistory = false, promptText = "") {
+  try {
+    if (currentUiTree) {
+      localStorage.setItem(STORAGE_CURRENT_UI, JSON.stringify(currentUiTree));
+    }
+    localStorage.setItem(STORAGE_PROMPT, promptInput.value);
+    localStorage.setItem(STORAGE_PROVIDER, providerSelect.value);
+    localStorage.setItem(STORAGE_MODEL, modelInput.value);
+
+    if (addToHistory && currentUiTree) {
+      const history = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+      history.unshift({
+        id: Date.now(),
+        name: currentUiTree.name || "GeneratedGui",
+        prompt: promptText || promptInput.value,
+        savedAt: new Date().toLocaleTimeString(),
+        uiTree: currentUiTree,
+      });
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history.slice(0, 15)));
+      renderHistory();
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function renderHistory() {
+  if (!historyListEl) return;
+  const history = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+  if (history.length === 0) {
+    historyListEl.innerHTML = "<li><span>No saved UIs yet.</span><span></span></li>";
+    return;
+  }
+  historyListEl.innerHTML = history
+    .map(
+      (item, idx) =>
+        `<li data-idx="${idx}" style="cursor:pointer;"><span><strong>${item.name}</strong> — ${(item.prompt || "").slice(0, 48)}</span><span>${item.savedAt} (Click to load)</span></li>`
+    )
+    .join("");
+  historyListEl.querySelectorAll("li[data-idx]").forEach((li) => {
+    li.addEventListener("click", () => {
+      const entry = history[Number(li.dataset.idx)];
+      if (!entry) return;
+      currentUiTree = entry.uiTree;
+      jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
+      renderPreview(currentUiTree);
+      saveWorkspaceState(false);
+      actionStatus.textContent = `Restored ${entry.name} from saved history.`;
+    });
+  });
+}
 
 if (refImageInput) {
   refImageInput.addEventListener("change", () => {
@@ -247,6 +306,7 @@ jsonEditor.addEventListener("input", () => {
     const parsed = JSON.parse(jsonEditor.value);
     currentUiTree = parsed;
     renderPreview(parsed);
+    saveWorkspaceState(false);
   } catch {
     // Wait for valid JSON while typing
   }
@@ -278,7 +338,8 @@ generateBtn.addEventListener("click", async () => {
     currentUiTree = data.uiTree;
     jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
     renderPreview(currentUiTree);
-    actionStatus.textContent = `Generated via ${data.providerUsed}${data.modelUsed ? ` (${data.modelUsed})` : ""}. Ready to export.`;
+    saveWorkspaceState(true, prompt);
+    actionStatus.textContent = `Generated via ${data.providerUsed}${data.modelUsed ? ` (${data.modelUsed})` : ""}. Saved locally.`;
   } catch (err) {
     actionStatus.textContent = `Error: ${err.message}`;
   } finally {
@@ -360,6 +421,29 @@ setInterval(() => {
 }, 2000);
 
 refreshStudioStatus();
+renderHistory();
+
+// Restore saved session on page load (survives F5)
+try {
+  const savedProvider = localStorage.getItem(STORAGE_PROVIDER);
+  if (savedProvider) {
+    providerSelect.value = savedProvider;
+    providerSelect.dispatchEvent(new Event("change"));
+  }
+  const savedModel = localStorage.getItem(STORAGE_MODEL);
+  if (savedModel) modelInput.value = savedModel;
+  const savedPrompt = localStorage.getItem(STORAGE_PROMPT);
+  if (savedPrompt) promptInput.value = savedPrompt;
+  const savedUi = localStorage.getItem(STORAGE_CURRENT_UI);
+  if (savedUi) {
+    currentUiTree = JSON.parse(savedUi);
+    jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
+    renderPreview(currentUiTree);
+    actionStatus.textContent = `Restored ${currentUiTree.name || "UI"} from local storage.`;
+  }
+} catch {
+  // Ignore restore errors
+}
 
 // Subtle white snow specs overlay
 const snowCanvas = document.getElementById("snow-canvas");

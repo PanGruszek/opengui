@@ -34,12 +34,13 @@ describe("LLM Parser & Offline Generator", () => {
     expect(hud.uiTree.name).toBe("PlayerHudGui");
   });
 
-  it("falls back automatically to gemini-2.5-flash when primary Gemini model returns 503", async () => {
-    const calledUrls: string[] = [];
+  it("retries gemini-3.5-flash-lite on 503 and succeeds without falling back to deprecated 2.5 models", async () => {
+    let attempts = 0;
     const mockFetch: typeof fetch = async (input) => {
       const url = String(input);
-      calledUrls.push(url);
-      if (url.includes("gemini-3.5-flash-lite")) {
+      expect(url).toContain("gemini-3.5-flash-lite");
+      attempts++;
+      if (attempts === 1) {
         return new Response(JSON.stringify({ error: { code: 503, status: "UNAVAILABLE" } }), {
           status: 503,
         });
@@ -53,7 +54,7 @@ describe("LLM Parser & Offline Generator", () => {
                   {
                     text: JSON.stringify({
                       className: "Frame",
-                      name: "FallbackCard",
+                      name: "RetryCard",
                       properties: { Size: { xScale: 0.5, xOffset: 0, yScale: 0.5, yOffset: 0 } },
                     }),
                   },
@@ -73,9 +74,8 @@ describe("LLM Parser & Offline Generator", () => {
       fetchImpl: mockFetch,
     });
 
-    expect(res.modelUsed).toBe("gemini-2.5-flash");
-    expect(res.uiTree.children?.[0]?.name).toBe("FallbackCard");
-    expect(calledUrls.some((u) => u.includes("gemini-3.5-flash-lite"))).toBe(true);
-    expect(calledUrls.some((u) => u.includes("gemini-2.5-flash"))).toBe(true);
+    expect(attempts).toBe(2);
+    expect(res.modelUsed).toBe("gemini-3.5-flash-lite");
+    expect(res.uiTree.children?.[0]?.name).toBe("RetryCard");
   });
 });
