@@ -39,13 +39,13 @@ function udimToCss(scale = 0, offset = 0) {
   return `calc(${(scale * 100).toFixed(2)}% + ${Math.round(offset)}px)`;
 }
 
-function renderNode(node, parentEl, inLayout) {
+function renderNode(node, parentEl, layoutMode) {
   if (!node || !node.className) return;
   const props = node.properties || {};
   const children = node.children || [];
 
   if (node.className === "ScreenGui") {
-    for (const child of children) renderNode(child, parentEl, false);
+    for (const child of children) renderNode(child, parentEl, null);
     return;
   }
 
@@ -61,9 +61,13 @@ function renderNode(node, parentEl, inLayout) {
 
   const el = document.createElement("div");
   el.style.boxSizing = "border-box";
-  el.style.position = inLayout ? "relative" : "absolute";
+  el.style.position = layoutMode ? "relative" : "absolute";
 
-  if (props.Size) {
+  if (layoutMode === "grid") {
+    // Roblox UIGridLayout overrides child Size with CellSize
+    el.style.width = "100%";
+    el.style.height = "100%";
+  } else if (props.Size) {
     el.style.width = udimToCss(props.Size.xScale, props.Size.xOffset);
     el.style.height = udimToCss(props.Size.yScale, props.Size.yOffset);
   } else {
@@ -71,12 +75,12 @@ function renderNode(node, parentEl, inLayout) {
     el.style.height = "100%";
   }
 
-  if (!inLayout && props.Position) {
+  if (!layoutMode && props.Position) {
     el.style.left = udimToCss(props.Position.xScale, props.Position.xOffset);
     el.style.top = udimToCss(props.Position.yScale, props.Position.yOffset);
   }
 
-  if (!inLayout && props.AnchorPoint) {
+  if (!layoutMode && props.AnchorPoint) {
     const ax = -(props.AnchorPoint.x || 0) * 100;
     const ay = -(props.AnchorPoint.y || 0) * 100;
     el.style.transform = `translate(${ax}%, ${ay}%)`;
@@ -88,7 +92,17 @@ function renderNode(node, parentEl, inLayout) {
     typeof props.BackgroundTransparency === "number"
       ? 1 - props.BackgroundTransparency
       : 1;
-  el.style.backgroundColor = toCssColor(props.BackgroundColor3 || "#FFFFFF", bgAlpha);
+
+  const grad = children.find((c) => c.className === "UIGradient");
+  if (grad?.properties?.Color && Array.isArray(grad.properties.Color) && grad.properties.Color.length >= 2) {
+    const rot = typeof grad.properties.Rotation === "number" ? grad.properties.Rotation + 90 : 90;
+    const stops = grad.properties.Color
+      .map((s) => `${toCssColor(s.color, bgAlpha)} ${Math.round((s.time || 0) * 100)}%`)
+      .join(", ");
+    el.style.background = `linear-gradient(${rot}deg, ${stops})`;
+  } else {
+    el.style.backgroundColor = toCssColor(props.BackgroundColor3 || "#FFFFFF", bgAlpha);
+  }
 
   if (node.className === "ScrollingFrame") {
     el.style.overflowY = "auto";
@@ -108,27 +122,38 @@ function renderNode(node, parentEl, inLayout) {
     el.style.border = `${t}px solid ${c}`;
   }
 
+  const uiPadding = children.find((c) => c.className === "UIPadding");
+  if (uiPadding?.properties) {
+    const p = uiPadding.properties;
+    const pt = p.PaddingTop ? udimToCss(p.PaddingTop.scale, p.PaddingTop.offset) : "0px";
+    const pr = p.PaddingRight ? udimToCss(p.PaddingRight.scale, p.PaddingRight.offset) : "0px";
+    const pb = p.PaddingBottom ? udimToCss(p.PaddingBottom.scale, p.PaddingBottom.offset) : "0px";
+    const pl = p.PaddingLeft ? udimToCss(p.PaddingLeft.scale, p.PaddingLeft.offset) : "0px";
+    el.style.padding = `${pt} ${pr} ${pb} ${pl}`;
+  }
+
   const listLayout = children.find((c) => c.className === "UIListLayout");
   const gridLayout = children.find((c) => c.className === "UIGridLayout");
-  let childInLayout = false;
+  let childLayoutMode = null;
 
   if (listLayout) {
-    childInLayout = true;
+    childLayoutMode = "list";
     el.style.display = "flex";
     el.style.flexDirection =
       listLayout.properties?.FillDirection === "Horizontal" ? "row" : "column";
     const pad = listLayout.properties?.Padding;
     if (pad) el.style.gap = udimToCss(pad.scale, pad.offset);
   } else if (gridLayout) {
-    childInLayout = true;
+    childLayoutMode = "grid";
     el.style.display = "grid";
+    el.style.alignContent = "start";
     const cell = gridLayout.properties?.CellSize;
     if (cell) {
-      el.style.gridTemplateColumns = `repeat(auto-fill, minmax(${udimToCss(cell.xScale, cell.xOffset)}, 1fr))`;
+      el.style.gridTemplateColumns = `repeat(auto-fill, ${udimToCss(cell.xScale, cell.xOffset)})`;
       el.style.gridAutoRows = udimToCss(cell.yScale, cell.yOffset);
     }
     const pad = gridLayout.properties?.CellPadding;
-    if (pad) el.style.gap = udimToCss(pad.scale, pad.offset);
+    if (pad) el.style.gap = `${udimToCss(pad.yScale, pad.yOffset)} ${udimToCss(pad.xScale, pad.xOffset)}`;
   }
 
   if (node.className === "TextLabel" || node.className === "TextButton") {
@@ -140,9 +165,9 @@ function renderNode(node, parentEl, inLayout) {
         : props.TextXAlignment === "Right"
           ? "flex-end"
           : "center";
-    el.style.padding = "0 8px";
+    if (!uiPadding) el.style.padding = "0 8px";
     el.style.color = toCssColor(props.TextColor3 || "#FFFFFF", 1);
-    el.style.fontWeight = String(props.Font || "").includes("Bold") || String(props.Font || "").includes("Black") ? "700" : "500";
+    el.style.fontWeight = String(props.Font || "").includes("Bold") || String(props.Font || "").includes("Black") || String(props.Font || "").includes("Fredoka") ? "700" : "500";
     el.style.fontSize = props.TextScaled ? "clamp(10px, 1.5vw, 18px)" : `${props.TextSize || 14}px`;
     el.textContent = props.Text ?? "";
     if (node.className === "TextButton") el.style.cursor = "pointer";
@@ -150,14 +175,14 @@ function renderNode(node, parentEl, inLayout) {
 
   parentEl.appendChild(el);
   for (const child of children) {
-    renderNode(child, el, childInLayout);
+    renderNode(child, el, childLayoutMode);
   }
 }
 
 function renderPreview(tree) {
   previewRoot.innerHTML = "";
   if (!tree) return;
-  renderNode(tree, previewRoot, false);
+  renderNode(tree, previewRoot, null);
 }
 
 providerSelect.addEventListener("change", () => {
