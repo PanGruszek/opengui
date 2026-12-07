@@ -1,4 +1,4 @@
-export interface OpenCloudUploadRequest {
+﻿export interface OpenCloudUploadRequest {
   pngBuffer: Buffer;
   displayName: string;
   description?: string;
@@ -45,7 +45,7 @@ export async function uploadAssetToRobloxOpenCloud(
   const metadata = {
     assetType: "Decal",
     displayName: req.displayName.slice(0, 50),
-    description: (req.description || "Uploaded via FreeGUI Open Source").slice(0, 1000),
+    description: (req.description || "Uploaded via OpenGUI Open Source").slice(0, 1000),
     creationContext,
   };
 

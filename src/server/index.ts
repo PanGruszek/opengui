@@ -1,4 +1,4 @@
-import http from "node:http";
+﻿import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,14 +47,14 @@ const MIME_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
-export interface FreeGuiServer {
+export interface OpenGuiServer {
   server: http.Server;
   queue: StudioQueue;
   listen: (port?: number, host?: string) => Promise<{ port: number; host: string }>;
   close: () => Promise<void>;
 }
 
-export function createFreeGuiServer(): FreeGuiServer {
+export function createOpenGuiServer(): OpenGuiServer {
   const queue = new StudioQueue();
 
   const server = http.createServer(async (req, res) => {
@@ -73,7 +73,7 @@ export function createFreeGuiServer(): FreeGuiServer {
 
     try {
       if (req.method === "GET" && pathname === "/api/health") {
-        sendJson(res, 200, { ok: true, service: "freegui", version: "1.0.0" });
+        sendJson(res, 200, { ok: true, service: "opengui", version: "1.0.0" });
         return;
       }
 
@@ -253,8 +253,8 @@ const isDirectRun =
   path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (isDirectRun) {
-  const app = createFreeGuiServer();
+  const app = createOpenGuiServer();
   app.listen().then(({ port, host }) => {
-    console.log(`FreeGUI server listening on http://${host}:${port}`);
+    console.log(`OpenGUI server listening on http://${host}:${port}`);
   });
 }

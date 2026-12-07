@@ -1,13 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { handleMcpRequest } from "../src/mcp/index.js";
-import { createFreeGuiServer, type FreeGuiServer } from "../src/server/index.js";
+import { createOpenGuiServer, type OpenGuiServer } from "../src/server/index.js";
 
-describe("FreeGUI MCP Server", () => {
-  let app: FreeGuiServer;
+describe("OpenGUI MCP Server", () => {
+  let app: OpenGuiServer;
   let baseUrl: string;
 
   beforeAll(async () => {
-    app = createFreeGuiServer();
+    app = createOpenGuiServer();
     const { port, host } = await app.listen(0, "127.0.0.1");
     baseUrl = `http://${host}:${port}`;
   });
@@ -19,7 +19,7 @@ describe("FreeGUI MCP Server", () => {
   it("handles initialize and lists all 4 MCP tools", async () => {
     const init = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize" });
     expect(init?.result).toMatchObject({
-      serverInfo: { name: "freegui-mcp", version: "1.0.0" },
+      serverInfo: { name: "opengui-mcp", version: "1.0.0" },
     });
 
     const list = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });

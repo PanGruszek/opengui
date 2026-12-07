@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 export const Color3Schema = z.union([
   z.string().regex(/^#?[0-9A-Fa-f]{6}$/),
@@ -146,7 +146,7 @@ export function normalizeUiTree(
   if (ensureRootScreenGui && root.className !== "ScreenGui") {
     root = {
       className: "ScreenGui",
-      name: root.name || "FreeGuiRoot",
+      name: root.name || "OpenGuiRoot",
       properties: {
         ResetOnSpawn: false,
         ZIndexBehavior: "Global",

@@ -1,4 +1,4 @@
-const promptInput = document.getElementById("prompt-input");
+﻿const promptInput = document.getElementById("prompt-input");
 const providerSelect = document.getElementById("provider-select");
 const apiKeyWrap = document.getElementById("apikey-wrap");
 const apiKeyInput = document.getElementById("apikey-input");
@@ -164,11 +164,11 @@ providerSelect.addEventListener("change", () => {
   const p = providerSelect.value;
   apiKeyWrap.classList.toggle("hidden", p === "offline" || p === "ollama");
   modelWrap.classList.toggle("hidden", p === "offline");
-  apiKeyInput.value = localStorage.getItem(`freegui_key_${p}`) || "";
+  apiKeyInput.value = localStorage.getItem(`opengui_key_${p}`) || "";
 });
 
 apiKeyInput.addEventListener("input", () => {
-  localStorage.setItem(`freegui_key_${providerSelect.value}`, apiKeyInput.value);
+  localStorage.setItem(`opengui_key_${providerSelect.value}`, apiKeyInput.value);
 });
 
 document.querySelectorAll(".preset-btn").forEach((btn) => {
@@ -278,7 +278,7 @@ downloadRbxmxBtn.addEventListener("click", async () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${currentUiTree.name || "FreeGUI"}.rbxmx`;
+  a.download = `${currentUiTree.name || "OpenGUI"}.rbxmx`;
   a.click();
   URL.revokeObjectURL(url);
 });

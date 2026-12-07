@@ -1,12 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createFreeGuiServer, type FreeGuiServer } from "../src/server/index.js";
+﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createOpenGuiServer, type OpenGuiServer } from "../src/server/index.js";
 
 describe("Web Dashboard Static Serving", () => {
-  let app: FreeGuiServer;
+  let app: OpenGuiServer;
   let baseUrl: string;
 
   beforeAll(async () => {
-    app = createFreeGuiServer();
+    app = createOpenGuiServer();
     const { port, host } = await app.listen(0, "127.0.0.1");
     baseUrl = `http://${host}:${port}`;
   });
@@ -20,7 +20,7 @@ describe("Web Dashboard Static Serving", () => {
     expect(htmlRes.status).toBe(200);
     expect(htmlRes.headers.get("content-type")).toContain("text/html");
     const html = await htmlRes.text();
-    expect(html).toContain("FreeGUI");
+    expect(html).toContain("OpenGUI");
 
     const cssRes = await fetch(`${baseUrl}/styles.css`);
     expect(cssRes.status).toBe(200);

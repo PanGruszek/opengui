@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PNG } from "pngjs";
 import { analyzeNineSlice, segmentUiComponents } from "../src/server/images/processor.js";
 import { uploadAssetToRobloxOpenCloud } from "../src/server/opencloud.js";
-import { createFreeGuiServer, type FreeGuiServer } from "../src/server/index.js";
+import { createOpenGuiServer, type OpenGuiServer } from "../src/server/index.js";
 
 function createBorderedBoxPng(width: number, height: number, border: number): Buffer {
   const png = new PNG({ width, height });
@@ -38,11 +38,11 @@ function createTwoComponentSheetPng(): Buffer {
 }
 
 describe("Image Pipeline: 9-Slice, RGBA Segmentation & Open Cloud", () => {
-  let app: FreeGuiServer;
+  let app: OpenGuiServer;
   let baseUrl: string;
 
   beforeAll(async () => {
-    app = createFreeGuiServer();
+    app = createOpenGuiServer();
     const { port, host } = await app.listen(0, "127.0.0.1");
     baseUrl = `http://${host}:${port}`;
   });

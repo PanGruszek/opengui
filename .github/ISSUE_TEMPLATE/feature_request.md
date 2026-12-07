@@ -1,4 +1,4 @@
----
+﻿---
 name: Feature request
 about: Suggest a new Roblox UI component, preset, or integration
 title: "[Feature] "
@@ -9,4 +9,4 @@ labels: enhancement
 Describe the workflow gap or missing Roblox UI feature.
 
 **Proposed solution**
-How should FreeGUI implement this?
+How should OpenGUI implement this?

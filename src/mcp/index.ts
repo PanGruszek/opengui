@@ -1,4 +1,4 @@
-import readline from "node:readline";
+﻿import readline from "node:readline";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateUiFromPrompt, type LlmProvider } from "../server/llm/index.js";
@@ -40,7 +40,7 @@ const TOOLS = [
   },
   {
     name: "export_rbxmx",
-    description: "Compile a FreeGUI UiNode JSON tree into a Roblox Studio .rbxmx XML file.",
+    description: "Compile a OpenGUI UiNode JSON tree into a Roblox Studio .rbxmx XML file.",
     inputSchema: {
       type: "object",
       properties: {
@@ -51,7 +51,7 @@ const TOOLS = [
   },
   {
     name: "send_to_studio",
-    description: "Enqueue a UiNode JSON tree to the running FreeGUI Studio bridge server.",
+    description: "Enqueue a UiNode JSON tree to the running OpenGUI Studio bridge server.",
     inputSchema: {
       type: "object",
       properties: {
@@ -64,7 +64,7 @@ const TOOLS = [
   },
   {
     name: "get_studio_status",
-    description: "Check whether Roblox Studio is currently connected to the local FreeGUI server.",
+    description: "Check whether Roblox Studio is currently connected to the local OpenGUI server.",
     inputSchema: {
       type: "object",
       properties: {
@@ -90,7 +90,7 @@ export async function handleMcpRequest(
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "freegui-mcp", version: "1.0.0" },
+        serverInfo: { name: "opengui-mcp", version: "1.0.0" },
       },
     };
   }

@@ -1,6 +1,6 @@
---!strict
--- FreeGUI Roblox Studio Plugin
--- Connects to local FreeGUI server (http://127.0.0.1:43110) via HttpService
+﻿--!strict
+-- OpenGUI Roblox Studio Plugin
+-- Connects to local OpenGUI server (http://127.0.0.1:43110) via HttpService
 -- Zero cloud accounts, zero pairing codes, full Undo support.
 
 local HttpService = game:GetService("HttpService")
@@ -8,10 +8,10 @@ local StarterGui = game:GetService("StarterGui")
 local Selection = game:GetService("Selection")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 
-local toolbar = plugin:CreateToolbar("FreeGUI")
+local toolbar = plugin:CreateToolbar("OpenGUI")
 local toggleButton = toolbar:CreateButton(
-	"FreeGUI",
-	"Open FreeGUI Open-Source Bridge",
+	"OpenGUI",
+	"Open OpenGUI Open-Source Bridge",
 	"rbxassetid://6031280882"
 )
 
@@ -86,7 +86,7 @@ connectBtn.BackgroundColor3 = Color3.fromRGB(37, 99, 235)
 connectBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 connectBtn.Font = Enum.Font.GothamBold
 connectBtn.TextSize = 14
-connectBtn.Text = "Connect to FreeGUI"
+connectBtn.Text = "Connect to OpenGUI"
 connectBtn.BorderSizePixel = 0
 connectBtn.Parent = rootFrame
 
@@ -297,7 +297,7 @@ local function startPolling()
 						local parentInst = resolveTargetParent(job.targetParent)
 						local buildOk, countOrErr, scriptCount = pcall(buildInstanceTree, job.uiTree, parentInst)
 						if buildOk then
-							ChangeHistoryService:SetWaypoint("FreeGUI Import: " .. tostring(job.uiTree.name))
+							ChangeHistoryService:SetWaypoint("OpenGUI Import: " .. tostring(job.uiTree.name))
 							sendAck(baseUrl, job.id, "applied", countOrErr :: number, scriptCount :: number, nil)
 							logMessage(string.format("Imported %s (%d instances)", tostring(job.uiTree.name), countOrErr :: number))
 						else
@@ -330,7 +330,7 @@ connectBtn.MouseButton1Click:Connect(function()
 			task.cancel(pollThread)
 			pollThread = nil
 		end
-		connectBtn.Text = "Connect to FreeGUI"
+		connectBtn.Text = "Connect to OpenGUI"
 		connectBtn.BackgroundColor3 = Color3.fromRGB(37, 99, 235)
 		statusLabel.Text = "Status: Disconnected"
 		statusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)

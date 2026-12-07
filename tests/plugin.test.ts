@@ -1,16 +1,16 @@
-import fs from "node:fs";
+﻿import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildPluginRbxmx } from "../plugin/build-plugin.js";
 
-describe("Roblox Studio Plugin (FreeGUI.luau & .rbxmx)", () => {
-  const luauPath = path.resolve(process.cwd(), "plugin/FreeGUI.luau");
+describe("Roblox Studio Plugin (OpenGUI.luau & .rbxmx)", () => {
+  const luauPath = path.resolve(process.cwd(), "plugin/OpenGUI.luau");
   const luauSource = fs.readFileSync(luauPath, "utf8");
 
-  it("packages FreeGUI.luau into a valid Script .rbxmx plugin file", () => {
+  it("packages OpenGUI.luau into a valid Script .rbxmx plugin file", () => {
     const xml = buildPluginRbxmx(luauSource);
-    expect(xml).toContain('<Item class="Script" referent="RBXFREEGUI01">');
-    expect(xml).toContain('<string name="Name">FreeGUI</string>');
+    expect(xml).toContain('<Item class="Script" referent="RBXOPENGUI01">');
+    expect(xml).toContain('<string name="Name">OpenGUI</string>');
     expect(xml).toContain("DockWidgetPluginGui");
     expect(xml).toContain("/api/studio/poll");
     expect(xml).toContain("/api/studio/ack");

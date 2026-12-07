@@ -1,12 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createFreeGuiServer, type FreeGuiServer } from "../src/server/index.js";
+﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createOpenGuiServer, type OpenGuiServer } from "../src/server/index.js";
 
 describe("HTTP Server & Studio Queue Lifecycle", () => {
-  let app: FreeGuiServer;
+  let app: OpenGuiServer;
   let baseUrl: string;
 
   beforeAll(async () => {
-    app = createFreeGuiServer();
+    app = createOpenGuiServer();
     const { port, host } = await app.listen(0, "127.0.0.1");
     baseUrl = `http://${host}:${port}`;
   });
@@ -17,7 +17,7 @@ describe("HTTP Server & Studio Queue Lifecycle", () => {
 
   it("responds to /api/health and reports disconnected studio initially", async () => {
     const health = await fetch(`${baseUrl}/api/health`).then((r) => r.json());
-    expect(health).toEqual({ ok: true, service: "freegui", version: "1.0.0" });
+    expect(health).toEqual({ ok: true, service: "opengui", version: "1.0.0" });
 
     const status = await fetch(`${baseUrl}/api/studio/status`).then((r) => r.json());
     expect(status.connected).toBe(false);
