@@ -4,6 +4,8 @@ const apiKeyWrap = document.getElementById("apikey-wrap");
 const apiKeyInput = document.getElementById("apikey-input");
 const modelWrap = document.getElementById("model-wrap");
 const modelInput = document.getElementById("model-input");
+const refImageInput = document.getElementById("ref-image-input");
+const keepStyleCheck = document.getElementById("keep-style-check");
 const generateBtn = document.getElementById("generate-btn");
 const sendStudioBtn = document.getElementById("send-studio-btn");
 const downloadRbxmxBtn = document.getElementById("download-rbxmx-btn");
@@ -16,6 +18,22 @@ const studioStatusEl = document.getElementById("studio-status");
 const jobsListEl = document.getElementById("jobs-list");
 
 let currentUiTree = null;
+let referenceImageBase64 = null;
+
+if (refImageInput) {
+  refImageInput.addEventListener("change", () => {
+    const file = refImageInput.files && refImageInput.files[0];
+    if (!file) {
+      referenceImageBase64 = null;
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      referenceImageBase64 = typeof reader.result === "string" ? reader.result : null;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function toCssColor(val, alpha = 1) {
   if (!val) return `rgba(255,255,255,${alpha})`;
@@ -251,6 +269,8 @@ generateBtn.addEventListener("click", async () => {
         provider: providerSelect.value,
         apiKey: apiKeyInput.value.trim() || undefined,
         model: modelInput.value.trim() || undefined,
+        referenceImageBase64: referenceImageBase64 || undefined,
+        currentUiTree: keepStyleCheck?.checked && currentUiTree ? currentUiTree : undefined,
       }),
     });
     const data = await res.json();

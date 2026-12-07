@@ -55,6 +55,13 @@
         <label id="model-wrap" class="hidden">Model (optional)
           <input id="model-input" type="text" placeholder="e.g. gemini-3.5-flash-lite" />
         </label>
+        <label>Style Reference Image (optional — like ForgeGUI)
+          <input id="ref-image-input" type="file" accept="image/png,image/jpeg,image/webp" />
+        </label>
+        <label class="checkbox-row">
+          <input id="keep-style-check" type="checkbox" />
+          <span>Iterate on current UI (keep style)</span>
+        </label>
         <button id="generate-btn" class="primary-btn" type="button">Generate UI</button>
       </section>
 
