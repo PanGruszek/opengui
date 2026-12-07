@@ -16,16 +16,16 @@ local toggleButton = toolbar:CreateButton(
 )
 
 local widgetInfo = DockWidgetPluginGuiInfo.new(
-	Enum.InitialDockState.Left,
+	Enum.InitialDockState.Float,
 	false,
-	false,
+	true,
+	340,
 	320,
-	360,
-	260,
-	220
+	280,
+	240
 )
 
-local widget = plugin:CreateDockWidgetPluginGui("OpenGUIWidget", widgetInfo)
+local widget = plugin:CreateDockWidgetPluginGui("OpenGUIWidget_Float", widgetInfo)
 widget.Title = "OpenGUI Bridge (Open Source)"
 
 -- Build Plugin UI
