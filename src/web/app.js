@@ -1,0 +1,317 @@
+const promptInput = document.getElementById("prompt-input");
+const providerSelect = document.getElementById("provider-select");
+const apiKeyWrap = document.getElementById("apikey-wrap");
+const apiKeyInput = document.getElementById("apikey-input");
+const modelWrap = document.getElementById("model-wrap");
+const modelInput = document.getElementById("model-input");
+const generateBtn = document.getElementById("generate-btn");
+const sendStudioBtn = document.getElementById("send-studio-btn");
+const downloadRbxmxBtn = document.getElementById("download-rbxmx-btn");
+const targetParentSelect = document.getElementById("target-parent");
+const actionStatus = document.getElementById("action-status");
+const previewFrame = document.getElementById("preview-frame");
+const previewRoot = document.getElementById("preview-root");
+const jsonEditor = document.getElementById("json-editor");
+const studioStatusEl = document.getElementById("studio-status");
+const jobsListEl = document.getElementById("jobs-list");
+
+let currentUiTree = null;
+
+function toCssColor(val, alpha = 1) {
+  if (!val) return `rgba(255,255,255,${alpha})`;
+  if (typeof val === "string") {
+    const hex = val.replace(/^#/, "");
+    if (hex.length === 6) {
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+  }
+  if (typeof val === "object") {
+    const scale = val.r <= 1 && val.g <= 1 && val.b <= 1 ? 255 : 1;
+    return `rgba(${Math.round(val.r * scale)},${Math.round(val.g * scale)},${Math.round(val.b * scale)},${alpha})`;
+  }
+  return `rgba(255,255,255,${alpha})`;
+}
+
+function udimToCss(scale = 0, offset = 0) {
+  return `calc(${(scale * 100).toFixed(2)}% + ${Math.round(offset)}px)`;
+}
+
+function renderNode(node, parentEl, inLayout) {
+  if (!node || !node.className) return;
+  const props = node.properties || {};
+  const children = node.children || [];
+
+  if (node.className === "ScreenGui") {
+    for (const child of children) renderNode(child, parentEl, false);
+    return;
+  }
+
+  const guiClasses = new Set([
+    "Frame",
+    "ScrollingFrame",
+    "TextLabel",
+    "TextButton",
+    "ImageLabel",
+    "ImageButton",
+  ]);
+  if (!guiClasses.has(node.className)) return;
+
+  const el = document.createElement("div");
+  el.style.boxSizing = "border-box";
+  el.style.position = inLayout ? "relative" : "absolute";
+
+  if (props.Size) {
+    el.style.width = udimToCss(props.Size.xScale, props.Size.xOffset);
+    el.style.height = udimToCss(props.Size.yScale, props.Size.yOffset);
+  } else {
+    el.style.width = "100%";
+    el.style.height = "100%";
+  }
+
+  if (!inLayout && props.Position) {
+    el.style.left = udimToCss(props.Position.xScale, props.Position.xOffset);
+    el.style.top = udimToCss(props.Position.yScale, props.Position.yOffset);
+  }
+
+  if (!inLayout && props.AnchorPoint) {
+    const ax = -(props.AnchorPoint.x || 0) * 100;
+    const ay = -(props.AnchorPoint.y || 0) * 100;
+    el.style.transform = `translate(${ax}%, ${ay}%)`;
+  }
+
+  if (typeof props.ZIndex === "number") el.style.zIndex = String(props.ZIndex);
+
+  const bgAlpha =
+    typeof props.BackgroundTransparency === "number"
+      ? 1 - props.BackgroundTransparency
+      : 1;
+  el.style.backgroundColor = toCssColor(props.BackgroundColor3 || "#FFFFFF", bgAlpha);
+
+  if (node.className === "ScrollingFrame") {
+    el.style.overflowY = "auto";
+  }
+
+  // Modifiers
+  const corner = children.find((c) => c.className === "UICorner");
+  if (corner?.properties?.CornerRadius) {
+    const cr = corner.properties.CornerRadius;
+    el.style.borderRadius = udimToCss(cr.scale, cr.offset);
+  }
+
+  const stroke = children.find((c) => c.className === "UIStroke");
+  if (stroke?.properties) {
+    const t = stroke.properties.Thickness ?? 1;
+    const c = toCssColor(stroke.properties.Color || "#FFFFFF", 1);
+    el.style.border = `${t}px solid ${c}`;
+  }
+
+  const listLayout = children.find((c) => c.className === "UIListLayout");
+  const gridLayout = children.find((c) => c.className === "UIGridLayout");
+  let childInLayout = false;
+
+  if (listLayout) {
+    childInLayout = true;
+    el.style.display = "flex";
+    el.style.flexDirection =
+      listLayout.properties?.FillDirection === "Horizontal" ? "row" : "column";
+    const pad = listLayout.properties?.Padding;
+    if (pad) el.style.gap = udimToCss(pad.scale, pad.offset);
+  } else if (gridLayout) {
+    childInLayout = true;
+    el.style.display = "grid";
+    const cell = gridLayout.properties?.CellSize;
+    if (cell) {
+      el.style.gridTemplateColumns = `repeat(auto-fill, minmax(${udimToCss(cell.xScale, cell.xOffset)}, 1fr))`;
+      el.style.gridAutoRows = udimToCss(cell.yScale, cell.yOffset);
+    }
+    const pad = gridLayout.properties?.CellPadding;
+    if (pad) el.style.gap = udimToCss(pad.scale, pad.offset);
+  }
+
+  if (node.className === "TextLabel" || node.className === "TextButton") {
+    el.style.display = "flex";
+    el.style.alignItems = "center";
+    el.style.justifyContent =
+      props.TextXAlignment === "Left"
+        ? "flex-start"
+        : props.TextXAlignment === "Right"
+          ? "flex-end"
+          : "center";
+    el.style.padding = "0 8px";
+    el.style.color = toCssColor(props.TextColor3 || "#FFFFFF", 1);
+    el.style.fontWeight = String(props.Font || "").includes("Bold") || String(props.Font || "").includes("Black") ? "700" : "500";
+    el.style.fontSize = props.TextScaled ? "clamp(10px, 1.5vw, 18px)" : `${props.TextSize || 14}px`;
+    el.textContent = props.Text ?? "";
+    if (node.className === "TextButton") el.style.cursor = "pointer";
+  }
+
+  parentEl.appendChild(el);
+  for (const child of children) {
+    renderNode(child, el, childInLayout);
+  }
+}
+
+function renderPreview(tree) {
+  previewRoot.innerHTML = "";
+  if (!tree) return;
+  renderNode(tree, previewRoot, false);
+}
+
+providerSelect.addEventListener("change", () => {
+  const p = providerSelect.value;
+  apiKeyWrap.classList.toggle("hidden", p === "offline" || p === "ollama");
+  modelWrap.classList.toggle("hidden", p === "offline");
+  apiKeyInput.value = localStorage.getItem(`freegui_key_${p}`) || "";
+});
+
+apiKeyInput.addEventListener("input", () => {
+  localStorage.setItem(`freegui_key_${providerSelect.value}`, apiKeyInput.value);
+});
+
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    promptInput.value = btn.dataset.prompt || "";
+    generateBtn.click();
+  });
+});
+
+document.getElementById("vp-desktop").addEventListener("click", (e) => {
+  previewFrame.className = "preview-frame desktop";
+  e.target.classList.add("active");
+  document.getElementById("vp-mobile").classList.remove("active");
+});
+
+document.getElementById("vp-mobile").addEventListener("click", (e) => {
+  previewFrame.className = "preview-frame mobile";
+  e.target.classList.add("active");
+  document.getElementById("vp-desktop").classList.remove("active");
+});
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+jsonEditor.addEventListener("input", () => {
+  try {
+    const parsed = JSON.parse(jsonEditor.value);
+    currentUiTree = parsed;
+    renderPreview(parsed);
+  } catch {
+    // Wait for valid JSON while typing
+  }
+});
+
+generateBtn.addEventListener("click", async () => {
+  const prompt = promptInput.value.trim();
+  if (!prompt) {
+    actionStatus.textContent = "Enter a prompt first.";
+    return;
+  }
+  generateBtn.disabled = true;
+  actionStatus.textContent = "Generating UI...";
+  try {
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        provider: providerSelect.value,
+        apiKey: apiKeyInput.value.trim() || undefined,
+        model: modelInput.value.trim() || undefined,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Generation failed");
+    currentUiTree = data.uiTree;
+    jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
+    renderPreview(currentUiTree);
+    actionStatus.textContent = `Generated via ${data.providerUsed}. Ready to export.`;
+  } catch (err) {
+    actionStatus.textContent = `Error: ${err.message}`;
+  } finally {
+    generateBtn.disabled = false;
+  }
+});
+
+sendStudioBtn.addEventListener("click", async () => {
+  if (!currentUiTree) {
+    actionStatus.textContent = "Generate a UI first.";
+    return;
+  }
+  try {
+    const res = await fetch("/api/studio/enqueue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uiTree: currentUiTree,
+        targetParent: targetParentSelect.value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Enqueue failed");
+    actionStatus.textContent = `Queued job ${data.job.id.slice(0, 8)} for Roblox Studio.`;
+    refreshJobs();
+  } catch (err) {
+    actionStatus.textContent = `Error: ${err.message}`;
+  }
+});
+
+downloadRbxmxBtn.addEventListener("click", async () => {
+  if (!currentUiTree) {
+    actionStatus.textContent = "Generate a UI first.";
+    return;
+  }
+  const res = await fetch("/api/export/rbxmx", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uiTree: currentUiTree }),
+  });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${currentUiTree.name || "FreeGUI"}.rbxmx`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+async function refreshStudioStatus() {
+  try {
+    const res = await fetch("/api/studio/status");
+    const data = await res.json();
+    studioStatusEl.textContent = data.connected ? "Studio: Connected" : "Studio: Disconnected";
+    studioStatusEl.className = `status-pill ${data.connected ? "connected" : "disconnected"}`;
+  } catch {
+    // Ignore transient poll errors
+  }
+}
+
+async function refreshJobs() {
+  try {
+    const res = await fetch("/api/studio/jobs");
+    const data = await res.json();
+    jobsListEl.innerHTML = (data.jobs || [])
+      .map(
+        (j) =>
+          `<li><span>${j.uiTree?.name || "UI"} (${j.id.slice(0, 8)})</span><span>${j.status}</span></li>`
+      )
+      .join("");
+  } catch {
+    // Ignore
+  }
+}
+
+setInterval(() => {
+  refreshStudioStatus();
+  refreshJobs();
+}, 2000);
+
+refreshStudioStatus();
