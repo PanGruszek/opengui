@@ -42,8 +42,8 @@
         <h2>2. AI Mode &amp; Style</h2>
         <label>Generation Mode
           <select id="gen-mode-select">
+            <option value="image" selected>AI Image Art (ForgeGUI Style + PNG)</option>
             <option value="native">Native Roblox UI (Editable Frames + Scripts)</option>
-            <option value="image">ForgeGUI Art Mode (AI Image + Auto-Slice)</option>
           </select>
         </label>
         <label>Visual Style Reference
@@ -89,6 +89,7 @@
         </label>
         <div class="action-row">
           <button id="send-studio-btn" class="accent-btn" type="button">Send to Studio</button>
+          <button id="download-png-btn" class="secondary-btn" type="button">Download PNG</button>
           <button id="download-rbxmx-btn" class="secondary-btn" type="button">Download .rbxmx</button>
         </div>
         <div id="action-status" class="muted-note">Generate a UI to preview or export.</div>

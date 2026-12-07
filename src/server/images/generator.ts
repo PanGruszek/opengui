@@ -40,6 +40,8 @@ export async function generateImageUi(
     const candidates = Array.from(
       new Set([
         req.model || "gemini-3.1-flash-image-preview",
+        "gemini-3-pro-image-preview",
+        "gemini-2.5-flash-image",
         "gemini-2.0-flash-exp-image-generation",
       ])
     );

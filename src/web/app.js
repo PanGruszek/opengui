@@ -10,6 +10,7 @@ const refImageInput = document.getElementById("ref-image-input");
 const keepStyleCheck = document.getElementById("keep-style-check");
 const generateBtn = document.getElementById("generate-btn");
 const sendStudioBtn = document.getElementById("send-studio-btn");
+const downloadPngBtn = document.getElementById("download-png-btn");
 const downloadRbxmxBtn = document.getElementById("download-rbxmx-btn");
 const targetParentSelect = document.getElementById("target-parent");
 const actionStatus = document.getElementById("action-status");
@@ -406,6 +407,22 @@ sendStudioBtn.addEventListener("click", async () => {
     actionStatus.textContent = `Error: ${err.message}`;
   }
 });
+
+if (downloadPngBtn) {
+  downloadPngBtn.addEventListener("click", () => {
+    const imgChild = currentUiTree?.children?.find(
+      (c) => (c.className === "ImageLabel" || c.className === "ImageButton") && String(c.properties?.Image || "").startsWith("data:")
+    );
+    if (!imgChild) {
+      actionStatus.textContent = "Generate an AI Image first to download PNG.";
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = imgChild.properties.Image;
+    a.download = `${currentUiTree.name || "OpenGUI-Art"}.png`;
+    a.click();
+  });
+}
 
 downloadRbxmxBtn.addEventListener("click", async () => {
   if (!currentUiTree) {
