@@ -9,6 +9,7 @@ export interface GenerateUiRequest {
   apiKey?: string;
   model?: string;
   baseUrl?: string;
+  fetchImpl?: typeof fetch;
 }
 
 const SYSTEM_PROMPT = `You are an elite Roblox Game UI Designer & Engineer (ForgeGUI-quality). Return ONLY a single valid JSON object matching this exact schema (no markdown, no prose, no comments):
@@ -173,35 +174,56 @@ function generateOfflineUi(prompt: string): UiNode {
 
 export async function generateUiFromPrompt(
   req: GenerateUiRequest
-): Promise<{ uiTree: UiNode; providerUsed: LlmProvider }> {
+): Promise<{ uiTree: UiNode; providerUsed: LlmProvider; modelUsed?: string }> {
   const provider: LlmProvider = req.provider ?? "offline";
+  const fetchFn = req.fetchImpl ?? fetch;
 
   if (provider === "offline") {
-    return { uiTree: generateOfflineUi(req.prompt), providerUsed: "offline" };
+    return { uiTree: generateOfflineUi(req.prompt), providerUsed: "offline", modelUsed: "offline-presets" };
   }
 
   if (provider === "gemini") {
     const apiKey = req.apiKey || process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("Missing GEMINI_API_KEY.");
-    const model = req.model || "gemini-3.5-flash-lite";
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: req.prompt }] }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`Gemini API error (${res.status}): ${await res.text()}`);
+    const primaryModel = req.model || "gemini-3.5-flash-lite";
+    const candidates = Array.from(
+      new Set([primaryModel, "gemini-2.5-flash", "gemini-2.5-flash-lite"])
+    );
+
+    let lastError = "";
+    for (const model of candidates) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetchFn(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: "user", parts: [{ text: req.prompt }] }],
+            generationConfig: { responseMimeType: "application/json" },
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+          return { uiTree: extractJsonFromText(text), providerUsed: "gemini", modelUsed: model };
+        }
+        const errBody = await res.text();
+        lastError = `Gemini API error (${res.status}) on ${model}: ${errBody}`;
+        // Retry once or fall back to next model on 503 / 429
+        if (res.status === 503 || res.status === 429) {
+          if (attempt === 0) {
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+          break;
+        }
+        throw new Error(lastError);
+      }
     }
-    const data = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    return { uiTree: extractJsonFromText(text), providerUsed: "gemini" };
+    throw new Error(lastError);
   }
 
   if (provider === "openai") {

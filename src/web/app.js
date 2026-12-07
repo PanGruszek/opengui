@@ -233,7 +233,7 @@ generateBtn.addEventListener("click", async () => {
     currentUiTree = data.uiTree;
     jsonEditor.value = JSON.stringify(currentUiTree, null, 2);
     renderPreview(currentUiTree);
-    actionStatus.textContent = `Generated via ${data.providerUsed}. Ready to export.`;
+    actionStatus.textContent = `Generated via ${data.providerUsed}${data.modelUsed ? ` (${data.modelUsed})` : ""}. Ready to export.`;
   } catch (err) {
     actionStatus.textContent = `Error: ${err.message}`;
   } finally {

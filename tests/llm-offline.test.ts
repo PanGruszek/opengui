@@ -33,4 +33,49 @@ describe("LLM Parser & Offline Generator", () => {
     });
     expect(hud.uiTree.name).toBe("PlayerHudGui");
   });
+
+  it("falls back automatically to gemini-2.5-flash when primary Gemini model returns 503", async () => {
+    const calledUrls: string[] = [];
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      calledUrls.push(url);
+      if (url.includes("gemini-3.5-flash-lite")) {
+        return new Response(JSON.stringify({ error: { code: 503, status: "UNAVAILABLE" } }), {
+          status: 503,
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      className: "Frame",
+                      name: "FallbackCard",
+                      properties: { Size: { xScale: 0.5, xOffset: 0, yScale: 0.5, yOffset: 0 } },
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    };
+
+    const res = await generateUiFromPrompt({
+      prompt: "Shop UI",
+      provider: "gemini",
+      apiKey: "fake-key",
+      fetchImpl: mockFetch,
+    });
+
+    expect(res.modelUsed).toBe("gemini-2.5-flash");
+    expect(res.uiTree.children?.[0]?.name).toBe("FallbackCard");
+    expect(calledUrls.some((u) => u.includes("gemini-3.5-flash-lite"))).toBe(true);
+    expect(calledUrls.some((u) => u.includes("gemini-2.5-flash"))).toBe(true);
+  });
 });
