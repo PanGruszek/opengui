@@ -11,20 +11,109 @@ export interface GenerateUiRequest {
   baseUrl?: string;
 }
 
-const SYSTEM_PROMPT = `You are a senior Roblox UI engineer. Return ONLY a single valid JSON object matching this schema (no markdown, no explanation):
+const SYSTEM_PROMPT = `You are an elite Roblox Game UI Designer & Engineer (ForgeGUI-quality). Return ONLY a single valid JSON object matching this exact schema (no markdown, no prose, no comments):
+
 {
   "className": "ScreenGui",
   "name": "GeneratedGui",
   "properties": { "ResetOnSpawn": false, "ZIndexBehavior": "Global", "IgnoreGuiInset": true },
   "children": [ ... ]
 }
-Allowed className values: ScreenGui, Frame, ScrollingFrame, TextLabel, TextButton, ImageLabel, ImageButton, UICorner, UIStroke, UIGradient, UIListLayout, UIGridLayout, UIAspectRatioConstraint, UIPadding, LocalScript.
-Rules:
-- Position, Size, CellSize, CellPadding MUST use exact keys: { "xScale": number, "xOffset": number, "yScale": number, "yOffset": number } (NEVER use "offset").
-- Use Scale (xScale, yScale) for Position and Size on containers/cards/buttons (e.g. xScale: 0.45, yScale: 0.55), NEVER 0 for both scale and offset.
-- Use AnchorPoint { "x": 0.5, "y": 0.5 } when centering panels.
-- Use hex strings like "#1E293B" for Color3 properties (BackgroundColor3, TextColor3, Color).
-- Add UICorner and UIStroke for polished modern Roblox UI.`;
+
+ALLOWED className VALUES (ONLY these):
+ScreenGui, Frame, ScrollingFrame, TextLabel, TextButton, ImageLabel, ImageButton, UICorner, UIStroke, UIGradient, UIListLayout, UIGridLayout, UIAspectRatioConstraint, UIPadding, LocalScript.
+
+STRICT PROPERTY RULES (ZERO ERRORS):
+1. UDim2 (Position, Size, CellSize, CellPadding) MUST use exact keys:
+   { "xScale": number, "xOffset": number, "yScale": number, "yOffset": number }
+   NEVER use "offset". NEVER set Size to all zeros on a visible Frame/Button/Label.
+2. UDim (CornerRadius, Padding, PaddingTop, PaddingBottom, PaddingLeft, PaddingRight) MUST use:
+   { "scale": number, "offset": number }
+3. AnchorPoint MUST use { "x": number, "y": number }.
+4. Color3 (BackgroundColor3, TextColor3, ImageColor3, Color) MUST be "#RRGGBB" hex strings.
+5. UIGradient.Color MUST be an array of >=2 stops: [{ "time": 0, "color": "#38BDF8" }, { "time": 1, "color": "#2563EB" }]. Add "Rotation": 90 for vertical gradients.
+6. UIStroke MUST use { "Color": "#RRGGBB", "Thickness": 1.5..3, "ApplyStrokeMode": "Border" }.
+7. Font MUST be a valid Roblox Enum.Font name ONLY:
+   GothamBold, GothamBlack, GothamMedium, Gotham, FredokaOne, SciFi, Fantasy, Arcade, Code, SourceSansBold.
+   NEVER use CSS fonts like Inter, Arial, or Roboto.
+8. LocalScript.Source MUST be valid Luau (e.g. TweenService hover/click scale or pulse animation on script.Parent).
+
+GAME UI VISUAL DESIGN SYSTEM (NO GENERIC AI SLOP):
+- Modal / Menu windows (Shop, Inventory, Settings, Crates): center a main Frame with AnchorPoint { "x": 0.5, "y": 0.5 }, Position { "xScale": 0.5, "xOffset": 0, "yScale": 0.5, "yOffset": 0 }, Size { "xScale": 0.54, "xOffset": 0, "yScale": 0.64, "yOffset": 0 }. Do NOT wrap the screen in a 1x1 opaque box.
+- HUD elements (HP, Cash, Level, Abilities): anchor cleanly to screen edges (bottom-left, top-center, top-right) with compact proportions (e.g. xScale: 0.24, yScale: 0.11).
+- Layering & Depth:
+  - Outer panel: rich dark slate/navy ("#0F172A" or "#161B2E"), CornerRadius 16, bold accent UIStroke (Thickness 2.5).
+  - Top Header bar: distinct accent/header Frame with UIGradient, bold uppercase title (GothamBlack/FredokaOne, TextScaled: true, TextXAlignment: "Left"), and a vibrant CloseButton ("#EF4444", "X", CornerRadius 10, UIStroke).
+  - Body/Cards: use ScrollingFrame + UIGridLayout (or UIListLayout) with CellPadding/Padding, inset card Frames ("#1E293B") with UICorner (12), UIStroke (1.5), UIPadding (8px), item title, badge/price tag, and a chunky stylized CTA TextButton (vibrant green/gold/cyan UIGradient + UIStroke + LocalScript hover tween).
+- Contrast & Spacing: high-contrast text ("#F8FAFC" on dark, "#FFFFFF" with strong button fill), TextScaled: true on all labels/buttons, and UIPadding so text never touches edges.
+
+REFERENCE EXAMPLE (match this level of structure and polish):
+{
+  "className": "ScreenGui",
+  "name": "GemShopGui",
+  "properties": { "ResetOnSpawn": false, "ZIndexBehavior": "Global", "IgnoreGuiInset": true },
+  "children": [
+    {
+      "className": "Frame",
+      "name": "Window",
+      "properties": {
+        "AnchorPoint": { "x": 0.5, "y": 0.5 },
+        "Position": { "xScale": 0.5, "xOffset": 0, "yScale": 0.5, "yOffset": 0 },
+        "Size": { "xScale": 0.54, "xOffset": 0, "yScale": 0.64, "yOffset": 0 },
+        "BackgroundColor3": "#0F172A"
+      },
+      "children": [
+        { "className": "UICorner", "name": "Corner", "properties": { "CornerRadius": { "scale": 0, "offset": 16 } } },
+        { "className": "UIStroke", "name": "Stroke", "properties": { "Color": "#38BDF8", "Thickness": 2.5, "ApplyStrokeMode": "Border" } },
+        {
+          "className": "Frame",
+          "name": "Header",
+          "properties": {
+            "Position": { "xScale": 0, "xOffset": 0, "yScale": 0, "yOffset": 0 },
+            "Size": { "xScale": 1, "xOffset": 0, "yScale": 0.15, "yOffset": 0 },
+            "BackgroundColor3": "#FFFFFF"
+          },
+          "children": [
+            { "className": "UICorner", "name": "Corner", "properties": { "CornerRadius": { "scale": 0, "offset": 14 } } },
+            { "className": "UIGradient", "name": "Grad", "properties": { "Rotation": 90, "Color": [{ "time": 0, "color": "#1D4ED8" }, { "time": 1, "color": "#1E293B" }] } },
+            {
+              "className": "TextLabel",
+              "name": "Title",
+              "properties": {
+                "Position": { "xScale": 0.04, "xOffset": 0, "yScale": 0.15, "yOffset": 0 },
+                "Size": { "xScale": 0.72, "xOffset": 0, "yScale": 0.7, "yOffset": 0 },
+                "BackgroundTransparency": 1,
+                "Text": "GEM SHOP",
+                "TextColor3": "#F8FAFC",
+                "TextScaled": true,
+                "Font": "FredokaOne",
+                "TextXAlignment": "Left"
+              }
+            },
+            {
+              "className": "TextButton",
+              "name": "CloseButton",
+              "properties": {
+                "AnchorPoint": { "x": 1, "y": 0.5 },
+                "Position": { "xScale": 0.97, "xOffset": 0, "yScale": 0.5, "yOffset": 0 },
+                "Size": { "xScale": 0.08, "xOffset": 0, "yScale": 0.65, "yOffset": 0 },
+                "BackgroundColor3": "#EF4444",
+                "Text": "X",
+                "TextColor3": "#FFFFFF",
+                "TextScaled": true,
+                "Font": "GothamBlack"
+              },
+              "children": [
+                { "className": "UICorner", "name": "Corner", "properties": { "CornerRadius": { "scale": 0, "offset": 10 } } },
+                { "className": "UIStroke", "name": "Stroke", "properties": { "Color": "#FCA5A5", "Thickness": 1.5, "ApplyStrokeMode": "Border" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}`;
 
 /**
  * Extracts and validates a UiNode JSON object from raw LLM text output.
