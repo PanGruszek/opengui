@@ -315,3 +315,44 @@ setInterval(() => {
 }, 2000);
 
 refreshStudioStatus();
+
+// Subtle white snow specs overlay
+const snowCanvas = document.getElementById("snow-canvas");
+if (snowCanvas) {
+  const ctx = snowCanvas.getContext("2d");
+  const resizeSnow = () => {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+  };
+  resizeSnow();
+  window.addEventListener("resize", resizeSnow);
+
+  const specs = Array.from({ length: 55 }, () => ({
+    x: Math.random() * snowCanvas.width,
+    y: Math.random() * snowCanvas.height,
+    r: 0.8 + Math.random() * 1.8,
+    vy: 0.35 + Math.random() * 0.75,
+    vx: (Math.random() - 0.5) * 0.25,
+    a: 0.35 + Math.random() * 0.55,
+  }));
+
+  const tickSnow = () => {
+    ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    for (const s of specs) {
+      s.y += s.vy;
+      s.x += s.vx;
+      if (s.y > snowCanvas.height) {
+        s.y = -4;
+        s.x = Math.random() * snowCanvas.width;
+      }
+      if (s.x < 0) s.x = snowCanvas.width;
+      if (s.x > snowCanvas.width) s.x = 0;
+      ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tickSnow);
+  };
+  requestAnimationFrame(tickSnow);
+}

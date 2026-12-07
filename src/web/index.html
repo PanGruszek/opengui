@@ -4,13 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenGUI — Open Source Roblox UI Studio</title>
-  <link rel="icon" type="image/jpeg" href="/icon.jpg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <header class="topbar">
     <div class="brand">
-      <img src="/icon.jpg" alt="OpenGUI" class="brand-icon" />
+      <div class="snow-badge" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
       <span class="logo">OpenGUI</span>
       <span class="badge">Open Source</span>
     </div>

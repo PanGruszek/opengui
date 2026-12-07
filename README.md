@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src=".github/assets/icon.jpg" alt="OpenGUI Icon" width="112" />
-
 # OpenGUI
 
 **The Free, Open-Source Alternative to ForgeGUI for Roblox Studio**
