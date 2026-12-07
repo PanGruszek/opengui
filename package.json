@@ -1,5 +1,5 @@
 {
-  "name": "freegui",
+  "name": "opengui",
   "version": "1.0.0",
   "description": "Free open-source alternative to ForgeGUI for Roblox Studio",
   "type": "module",
