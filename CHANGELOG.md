@@ -40,3 +40,4 @@ pm run mcp) for agent workflows
 - Expanded theme and color palette tokens
 - Improved layout constraint validation
 - Faster .rbxmx serialization pipeline
+- Enhanced live preview responsiveness
