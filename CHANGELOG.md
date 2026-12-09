@@ -31,3 +31,4 @@ pm run mcp) for agent workflows
 
 ### Developer Experience
 - EditorConfig support for consistent formatting
+- Git attributes for cross-platform line endings
