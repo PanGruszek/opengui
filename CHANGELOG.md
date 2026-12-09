@@ -17,3 +17,5 @@ All notable changes to OpenGUI are documented in this file.
 - Real-time component tree and property inspector
 - Export to .rbxmx format compatible with Roblox Studio
 - Direct upload support via Roblox Open Cloud API
+- Built-in MCP server (
+pm run mcp) for agent workflows
