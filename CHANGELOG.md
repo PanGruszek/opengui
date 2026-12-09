@@ -23,3 +23,4 @@ pm run mcp) for agent workflows
 - MIT license and contributor workflow
 
 ### Architecture
+- Modular service layout under src/
