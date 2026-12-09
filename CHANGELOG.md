@@ -41,3 +41,4 @@ pm run mcp) for agent workflows
 - Improved layout constraint validation
 - Faster .rbxmx serialization pipeline
 - Enhanced live preview responsiveness
+- Extended MCP tool coverage
