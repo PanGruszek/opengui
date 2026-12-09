@@ -34,3 +34,4 @@ pm run mcp) for agent workflows
 - Git attributes for cross-platform line endings
 - Pull request and issue contribution guidelines
 - Clean build output ignored via .gitignore
+
