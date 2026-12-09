@@ -15,3 +15,4 @@ All notable changes to OpenGUI are documented in this file.
 ### Core
 - Local web UI for generating Roblox interfaces
 - Real-time component tree and property inspector
+- Export to .rbxmx format compatible with Roblox Studio
