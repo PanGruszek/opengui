@@ -27,3 +27,4 @@ pm run mcp) for agent workflows
 - Studio plugin script under plugin/OpenGUI.luau
 - Automated test suite under tests/
 - Environment template in .env.example
+- TypeScript configuration in tsconfig.json
