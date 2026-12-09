@@ -42,3 +42,4 @@ pm run mcp) for agent workflows
 - Faster .rbxmx serialization pipeline
 - Enhanced live preview responsiveness
 - Extended MCP tool coverage
+- Additional unit and integration tests
