@@ -33,3 +33,4 @@ pm run mcp) for agent workflows
 - EditorConfig support for consistent formatting
 - Git attributes for cross-platform line endings
 - Pull request and issue contribution guidelines
+- Clean build output ignored via .gitignore
