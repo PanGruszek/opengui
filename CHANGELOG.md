@@ -22,3 +22,4 @@ pm run mcp) for agent workflows
 - TypeScript compiler and Vitest/Node test suite
 - MIT license and contributor workflow
 
+### Architecture
