@@ -35,3 +35,4 @@ pm run mcp) for agent workflows
 - Pull request and issue contribution guidelines
 - Clean build output ignored via .gitignore
 
+### Planned Improvements
