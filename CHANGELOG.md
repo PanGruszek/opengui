@@ -44,3 +44,4 @@ pm run mcp) for agent workflows
 - Extended MCP tool coverage
 - Additional unit and integration tests
 - Automated release packaging
+- Updated API usage examples
