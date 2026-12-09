@@ -19,3 +19,4 @@ All notable changes to OpenGUI are documented in this file.
 - Direct upload support via Roblox Open Cloud API
 - Built-in MCP server (
 pm run mcp) for agent workflows
+- TypeScript compiler and Vitest/Node test suite
