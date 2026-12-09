@@ -8,3 +8,4 @@ All notable changes to OpenGUI are documented in this file.
 - .rbxmx XML compiler for Studio import
 - Open Cloud uploader integration
 - Local MCP server for AI-assisted UI generation
+- Roblox Studio plugin support
