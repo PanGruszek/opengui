@@ -10,3 +10,4 @@ All notable changes to OpenGUI are documented in this file.
 - Local MCP server for AI-assisted UI generation
 - Roblox Studio plugin support
 - Contribution guidelines and line-ending config
+
