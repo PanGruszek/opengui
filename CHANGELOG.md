@@ -14,3 +14,4 @@ All notable changes to OpenGUI are documented in this file.
 ## [0.1.0] - Initial Release
 ### Core
 - Local web UI for generating Roblox interfaces
+- Real-time component tree and property inspector
