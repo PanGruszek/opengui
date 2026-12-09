@@ -6,3 +6,4 @@ All notable changes to OpenGUI are documented in this file.
 ### Added
 - Native Roblox Studio UI generator and live preview
 - .rbxmx XML compiler for Studio import
+- Open Cloud uploader integration
