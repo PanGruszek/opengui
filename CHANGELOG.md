@@ -29,3 +29,4 @@ pm run mcp) for agent workflows
 - Environment template in .env.example
 - TypeScript configuration in tsconfig.json
 
+### Developer Experience
