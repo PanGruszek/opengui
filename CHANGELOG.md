@@ -20,3 +20,4 @@ All notable changes to OpenGUI are documented in this file.
 - Built-in MCP server (
 pm run mcp) for agent workflows
 - TypeScript compiler and Vitest/Node test suite
+- MIT license and contributor workflow
