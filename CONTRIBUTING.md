@@ -7,3 +7,7 @@ Contributions are welcome!
 2. Run `npm install` and ensure `npm test` and `npm run build` pass.
 3. If you modify `plugin/OpenGUI.luau`, also verify `npm run build:plugin` succeeds.
 4. Keep commits small, focused, and descriptive.
+
+
+## Reporting Issues
+Please include your Node.js version, OS, and reproduction steps when opening an issue.
