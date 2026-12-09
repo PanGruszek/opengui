@@ -24,3 +24,4 @@ pm run mcp) for agent workflows
 
 ### Architecture
 - Modular service layout under src/
+- Studio plugin script under plugin/OpenGUI.luau
