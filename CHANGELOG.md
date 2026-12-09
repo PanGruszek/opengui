@@ -28,3 +28,4 @@ pm run mcp) for agent workflows
 - Automated test suite under tests/
 - Environment template in .env.example
 - TypeScript configuration in tsconfig.json
+
