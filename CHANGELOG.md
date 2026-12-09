@@ -30,3 +30,4 @@ pm run mcp) for agent workflows
 - TypeScript configuration in tsconfig.json
 
 ### Developer Experience
+- EditorConfig support for consistent formatting
