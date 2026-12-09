@@ -43,3 +43,4 @@ pm run mcp) for agent workflows
 - Enhanced live preview responsiveness
 - Extended MCP tool coverage
 - Additional unit and integration tests
+- Automated release packaging
