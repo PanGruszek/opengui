@@ -11,3 +11,4 @@ All notable changes to OpenGUI are documented in this file.
 - Roblox Studio plugin support
 - Contribution guidelines and line-ending config
 
+## [0.1.0] - Initial Release
