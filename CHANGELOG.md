@@ -26,3 +26,4 @@ pm run mcp) for agent workflows
 - Modular service layout under src/
 - Studio plugin script under plugin/OpenGUI.luau
 - Automated test suite under tests/
+- Environment template in .env.example
