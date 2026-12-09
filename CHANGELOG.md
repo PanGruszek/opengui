@@ -37,3 +37,4 @@ pm run mcp) for agent workflows
 
 ### Planned Improvements
 - Additional Roblox UI component presets
+- Expanded theme and color palette tokens
